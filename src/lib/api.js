@@ -20,13 +20,13 @@ const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms))
 let serverClockOffsetMs = 0
 export const getServerNowMs = () => Date.now() + serverClockOffsetMs
 
-async function http(path, { method = 'GET', body } = {}) {
+async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
   if (!BASE) {
     throw Object.assign(new Error('Service configuration error: VITE_API_URL is not set.'), { status: 503 })
   }
   const token = localStorage.getItem('stew.token')
   const controller = new AbortController()
-  const timeoutId = setTimeout(() => controller.abort(), 15000) // 15s timeout
+  const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
   try {
     const res = await fetch(BASE + path, {
       method,
@@ -73,7 +73,7 @@ async function http(path, { method = 'GET', body } = {}) {
     clearTimeout(timeoutId)
   }
 }
-const post = (path, body) => http(path, { method: 'POST', body })
+const post = (path, body, opts = {}) => http(path, { method: 'POST', body, ...opts })
 const qsPage = (params, extra = {}) => {
   const q = new URLSearchParams()
   Object.entries(extra).forEach(([k, v]) => {
@@ -86,13 +86,13 @@ const qsPage = (params, extra = {}) => {
 }
 
 const real = {
-  register: (p) => post('/auth/register/', p),
+  register: (p) => post('/auth/register/', p, { timeoutMs: 60000 }),
   verify: (p) => post('/auth/verify-email/', p),
-  resend: (p) => post('/auth/resend-code/', p),
-  login: (p) => post('/auth/login/', p),
-  forgot: (p) => post('/auth/forgot-password/', p),
+  resend: (p) => post('/auth/resend-code/', p, { timeoutMs: 60000 }),
+  login: (p) => post('/auth/login/', p, { timeoutMs: 60000 }),
+  forgot: (p) => post('/auth/forgot-password/', p, { timeoutMs: 60000 }),
   reset: (p) => post('/auth/reset-password/', p),
-  requestLoginCode: (p) => post('/auth/login-code/request/', p),
+  requestLoginCode: (p) => post('/auth/login-code/request/', p, { timeoutMs: 60000 }),
   loginWithCode: (p) => post('/auth/login-code/verify/', p),
   logout: () => post('/auth/logout/', {}),
   checkReference: (p) => post('/auth/check-reference/', p),

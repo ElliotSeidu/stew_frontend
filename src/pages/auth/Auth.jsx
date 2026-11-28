@@ -7,7 +7,10 @@ import { useAuth, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { track } from '../../lib/analytics'
 
-const emailRe = new RegExp(`^[^\\s@]+@${CAMPUS.emailDomain.replace(/\\./g, '\\.')}$`, 'i')
+const IS_STAGING = import.meta.env.VITE_APP_ENV === 'staging'
+const emailRe = IS_STAGING
+  ? /^[^\s@]+@[^\s@]+\.[^\s@]+$/i
+  : new RegExp(`^[^\\s@]+@${CAMPUS.emailDomain.replace(/\\./g, '\\.')}$`, 'i')
 const codeRules = { required: 'Enter the 6-digit code', pattern: { value: /^\d{6}$/, message: 'Code must be 6 digits' } }
 const pwRules = {
   required: 'Create a password',
@@ -41,6 +44,7 @@ const ACCOUNT_TYPES = [
 export function Signup() {
   const auth = useAuth()
   const nav = useNavigate()
+  const [waking, setWaking] = useState(false)
   const { register, handleSubmit, watch, getValues, setError, formState: { errors, isSubmitting } } = useForm({ mode: 'onTouched', defaultValues: { accountType: 'customer' } })
   const accountType = watch('accountType')
   const selling = accountType === 'vendor' || accountType === 'both'
@@ -49,9 +53,10 @@ export function Signup() {
     return <Navigate to={defaultHomeFor(auth.user)} replace />
   }
   const onSubmit = async ({ confirm: _confirm, terms: _terms, ...data }) => {
+    const email = data.email.trim().toLowerCase()
+    const wantsVendor = data.accountType === 'vendor' || data.accountType === 'both'
+    const wakeTimer = setTimeout(() => setWaking(true), 4000)
     try {
-      const email = data.email.trim().toLowerCase()
-      const wantsVendor = data.accountType === 'vendor' || data.accountType === 'both'
       await auth.register({
         ...data,
         email,
@@ -62,7 +67,16 @@ export function Signup() {
       else sessionStorage.removeItem('stew.wantsVendor')
       track('signup_completed')
       nav('/app/verify', { replace: true })
-    } catch (e) { serverErrors(e, setError) }
+    } catch (e) {
+      if (e.status === 503) {
+        sessionStorage.setItem('stew.pending', email)
+        if (wantsVendor) sessionStorage.setItem('stew.wantsVendor', '1')
+      }
+      serverErrors(e, setError)
+    } finally {
+      clearTimeout(wakeTimer)
+      setWaking(false)
+    }
   }
   return (
     <Card className="p-6">
@@ -126,7 +140,13 @@ export function Signup() {
           {errors.terms && <p role="alert" className="mt-1 text-xs font-medium text-bad">{errors.terms.message}</p>}
         </div>
         <RootError error={errors.root} />
-        <Button type="submit" className="w-full" loading={isSubmitting}>{selling ? 'Continue to email verification' : 'Create account'}</Button>
+        {waking && <p role="status" className="text-center text-xs font-medium text-ink-2">Waking the server…</p>}
+        <Button type="submit" className="w-full" loading={isSubmitting}>{waking ? 'Waking the server…' : (selling ? 'Continue to email verification' : 'Create account')}</Button>
+        {errors.root && sessionStorage.getItem('stew.pending') && (
+          <p className="text-center text-xs text-ink-2">
+            Already submitted? <Link to="/app/verify" className="font-semibold text-brand-strong underline">Go to verification &amp; resend code</Link>
+          </p>
+        )}
       </form>
       <p className="mt-5 text-center text-sm text-ink-2">Already have an account? <Link to="/app/login" className="font-bold text-brand-strong">Log in</Link></p>
     </Card>
