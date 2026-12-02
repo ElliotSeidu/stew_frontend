@@ -236,3 +236,13 @@ dialog.stew-dialog::backdrop {
 
 /* Long lists: skip rendering offscreen cards */
 .cv-auto { content-visibility: auto; contain-intrinsic-size: auto 18rem; }
+
+/* Tables collapse to cards on phones (TableWrap copies header text into data-label). */
+@media (max-width: 639px) {
+    .stack-table table, .stack-table tbody, .stack-table tr, .stack-table td { display: block; width: 100%; }
+    .stack-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+    .stack-table tr { padding: 0.75rem 1rem; border-bottom: 1px solid var(--line); }
+    .stack-table tr:last-child { border-bottom: 0; }
+    .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.35rem 0 !important; text-align: right; }
+    .stack-table td::before { content: attr(data-label); flex-shrink: 0; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); text-align: left; }
+}

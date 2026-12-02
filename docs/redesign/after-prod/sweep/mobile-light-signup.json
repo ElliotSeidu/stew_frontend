@@ -1,0 +1,17 @@
+{
+  "name": "signup",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/signup",
+  "title": "Create account | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 9,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2
+  },
+  "failed": []
+}

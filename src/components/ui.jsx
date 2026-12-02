@@ -777,3 +777,41 @@ export function Banner({ tone = "warn", icon: Icon = TriangleAlert, children, cl
         </div>
     );
 }
+
+/**
+ * Scrollable, keyboard-focusable table region. Below 640px the table collapses to one card per row:
+ * the header text is copied into a data-label attribute on each cell (DOM attributes only, no HTML
+ * injection) and CSS (.stack-table) shows it beside the value.
+ */
+export function TableWrap({ label, children, className = "" }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const root = ref.current;
+        if (!root) return;
+        const apply = () => {
+            const t = root.querySelector("table");
+            if (!t) return;
+            const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+            t.querySelectorAll("tbody tr").forEach((tr) =>
+                [...tr.children].forEach((td, i) => {
+                    if (heads[i] && td.getAttribute("data-label") !== heads[i]) td.setAttribute("data-label", heads[i]);
+                })
+            );
+        };
+        apply();
+        const mo = new MutationObserver(apply);
+        mo.observe(root, { childList: true, subtree: true });
+        return () => mo.disconnect();
+    }, []);
+    return (
+        <div
+            ref={ref}
+            role="region"
+            tabIndex={0}
+            aria-label={label}
+            className={cx("stack-table overflow-x-auto rounded-2xl border border-line bg-surface", className)}
+        >
+            {children}
+        </div>
+    );
+}

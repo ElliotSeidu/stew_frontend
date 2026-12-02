@@ -289,6 +289,7 @@ export default function Landing() {
                                     <div
                                         key={i}
                                         aria-hidden={i !== heroIndex}
+                                        inert={i !== heroIndex}
                                         className="relative h-full w-full shrink-0"
                                     >
                                         {/* Photo */}
@@ -745,7 +746,7 @@ export default function Landing() {
                         <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">
                             Hungry? See what's cooking.
                         </h2>
-                        <p className="mx-auto mt-3 max-w-md opacity-80">
+                        <p className="mx-auto mt-3 max-w-md text-on-brand">
                             Sign up with your KNUST email in under a minute.
                         </p>
                         <Button

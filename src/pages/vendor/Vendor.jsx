@@ -2006,6 +2006,7 @@ export function VKitchen() {
                             <input
                                 type="file"
                                 accept="image/*"
+                                aria-label="Kitchen logo photo"
                                 className={fileCls}
                                 onChange={pickLogo}
                                 disabled={busy}
