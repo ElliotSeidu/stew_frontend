@@ -171,3 +171,19 @@ test('vendor header has exactly one "Order food" button, beside the theme switch
   expect(inOpenLabel).toBe(0)
   results.orderFood = 'pass'
 })
+
+test('localStorage holds no student reference ID or payout number, and no password or OTP material', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile')
+  await loginAs(page, 'vendor', '/app/vendor/settings')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  await page.waitForTimeout(1500) // let /auth/me/ refresh the cached user
+  const stored = await page.evaluate(() => Object.fromEntries(Object.keys(localStorage).map((k) => [k, localStorage.getItem(k)])))
+  const me = JSON.parse(stored['stew.me'])
+  expect(me.referenceId).toBeUndefined()
+  expect(me.payout).toBeUndefined()
+  const blob = JSON.stringify(stored).toLowerCase()
+  for (const bad of ['password', 'otp', 'code_hash', 'secret']) expect(blob).not.toContain(bad)
+  // vendor settings still show the payout number from the live user (memory), so the UI keeps working
+  await expect(page.getByLabel('Payout MoMo number')).toHaveValue(/\d{9,}/)
+  results.storage = 'pass'
+})

@@ -56,6 +56,15 @@ function ToastProvider({ children }) {
   )
 }
 
+// What is kept in localStorage between visits. The student reference ID and the payout MoMo number
+// stay in memory only (they are re-fetched from /auth/me/ on load), so they are not left at rest in the browser.
+function forStorage(u) {
+  if (!u || typeof u !== 'object') return u
+  // eslint-disable-next-line no-unused-vars
+  const { referenceId, payout, ...rest } = u
+  return rest
+}
+
 function sanitizeCachedUser(u) {
   if (!u || typeof u !== 'object') return null
   // Never persist passwords or verification hashes in localStorage
@@ -95,7 +104,7 @@ function AuthProvider({ children }) {
       api.me().then((u) => {
         const clean = sanitizeCachedUser(u)
         setUser(clean)
-        write('stew.me', clean)
+        write('stew.me', forStorage(clean))
       }).catch(() => {})
     }
   }, [])
@@ -115,7 +124,7 @@ function AuthProvider({ children }) {
     handling401Ref.current = false
     localStorage.setItem('stew.token', r.access)
     const cached = sanitizeCachedUser(r.user)
-    write('stew.me', cached)
+    write('stew.me', forStorage(cached))
     setUser(cached)
     return cached
   }
@@ -131,7 +140,7 @@ function AuthProvider({ children }) {
     loginWithCode: async (c) => start(await api.loginWithCode(c)),
     updateUser: (u) => {
       const clean = sanitizeCachedUser(u)
-      write('stew.me', clean)
+      write('stew.me', forStorage(clean))
       setUser(clean)
       return clean
     },
@@ -141,13 +150,13 @@ function AuthProvider({ children }) {
     isAdmin: Boolean(user?.isAdmin),
     becomeVendor: () => {
       const u = sanitizeCachedUser({ ...read('stew.me'), isVendor: true, role: 'vendor' })
-      write('stew.me', u)
+      write('stew.me', forStorage(u))
       setUser(u)
       return u
     },
     saveProfile: async (patch) => {
       const u = sanitizeCachedUser(await api.updateMe(patch))
-      write('stew.me', u)
+      write('stew.me', forStorage(u))
       setUser(u)
       return u
     },
