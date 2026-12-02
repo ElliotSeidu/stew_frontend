@@ -155,3 +155,19 @@ test('admin Conversations: a thread cannot be opened without a reason, and the r
   expect(msgCalls[0].searchParams.get('reason')).toBe('fraud')
   results.conversationsReason = 'pass'
 })
+
+test('vendor header has exactly one "Order food" button, beside the theme switch and not beside the Open toggle', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile' && info.project.name !== 'desktop')
+  await loginAs(page, 'both', '/app/vendor')
+  await expect(page.getByRole('heading', { level: 1 }).first()).toBeVisible()
+  const btn = page.getByRole('link', { name: /^order food$/i })
+  await expect(btn).toHaveCount(1)
+  await expect(btn).toBeVisible()
+  // sits in the same header group as the theme switch
+  const sameGroup = await btn.evaluate((el) => !!el.parentElement.querySelector('button[aria-label*="mode"]'))
+  expect(sameGroup).toBe(true)
+  // and not inside the label that holds the "Open for orders" switch
+  const inOpenLabel = await page.locator('label', { hasText: /open for orders|closed|pending approval/i }).getByText(/order food/i).count()
+  expect(inOpenLabel).toBe(0)
+  results.orderFood = 'pass'
+})
