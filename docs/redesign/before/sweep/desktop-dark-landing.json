@@ -1,0 +1,24 @@
+{
+  "name": "landing",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 1,
+  "axe": [
+    {
+      "id": "aria-hidden-focus",
+      "impact": "serious",
+      "nodes": 3
+    }
+  ],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 15,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1,
+    "GET /api/meals/": 1
+  },
+  "failed": []
+}

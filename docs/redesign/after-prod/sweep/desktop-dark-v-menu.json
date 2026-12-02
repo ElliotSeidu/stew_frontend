@@ -1,0 +1,21 @@
+{
+  "name": "v-menu",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/vendor/menu",
+  "title": "Menu | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 23,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1,
+    "GET /api/meals/": 1
+  },
+  "failed": [
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

@@ -12,6 +12,7 @@ import {
     ErrorState,
     Stars,
     TruncationNotice,
+    TableWrap,
 } from "../../components/ui";
 import { useToast } from "../../context/Providers";
 import { api } from "../../lib/api";
@@ -196,7 +197,7 @@ export function AVendors() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-extrabold">Vendors</h1>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button
                         size="sm"
                         variant={tab === "active" ? "primary" : "outline"}
@@ -251,7 +252,7 @@ export function AVendors() {
                     />
                 )
             ) : activeList.length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Vendors table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -302,7 +303,7 @@ export function AVendors() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="No active vendors yet"
@@ -419,7 +420,7 @@ export function AOrders() {
                         refunds.
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     {[
                         ["all", "All"],
                         ["active", "In progress"],
@@ -449,7 +450,7 @@ export function AOrders() {
                                     <div className="h-5 w-40 animate-pulse rounded bg-sunken" />
                                     <div className="h-3 w-56 animate-pulse rounded bg-sunken" />
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <div className="h-6 w-16 animate-pulse rounded-full bg-sunken" />
                                     <div className="h-6 w-20 animate-pulse rounded-full bg-sunken" />
                                 </div>
@@ -725,7 +726,7 @@ export function AModeration() {
                                 ))}
                             </div>
                             <div className="h-12 w-full animate-pulse rounded-xl bg-sunken" />
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <div className="h-8 w-28 animate-pulse rounded-lg bg-sunken" />
                                 <div className="h-8 w-24 animate-pulse rounded-lg bg-sunken" />
                             </div>
@@ -771,7 +772,7 @@ export function AModeration() {
                                     {r.text}
                                 </p>
                             )}
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <Button
                                     size="sm"
                                     onClick={() =>
@@ -841,7 +842,7 @@ export function ACompliance() {
                     ))}
                 </div>
             ) : (records.data || []).length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Vendor compliance table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -885,7 +886,7 @@ export function ACompliance() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="No compliance records yet"
@@ -1052,7 +1053,7 @@ export function AAudit() {
             {audit.error ? (
                 <ErrorState onRetry={audit.retry} />
             ) : logs.length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Audit trail table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -1088,7 +1089,7 @@ export function AAudit() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="Audit log is empty"
@@ -1130,7 +1131,7 @@ export function AUsers() {
             {users.error ? (
                 <ErrorState onRetry={users.retry} />
             ) : list.length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Users table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -1166,7 +1167,7 @@ export function AUsers() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="No users found"
@@ -1247,7 +1248,7 @@ export function AConversations() {
             {convos.error ? (
                 <ErrorState onRetry={convos.retry} />
             ) : list.length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Conversations table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -1285,7 +1286,7 @@ export function AConversations() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="No conversations found"
@@ -1474,7 +1475,7 @@ export function ASecurity() {
             {sec.error ? (
                 <ErrorState onRetry={sec.retry} />
             ) : rows.length ? (
-                <div className="overflow-x-auto rounded-2xl border border-line bg-surface">
+                <TableWrap label="Security · Failed Logins table">
                     <table className="w-full text-left text-sm">
                         <thead className="border-b border-line text-xs text-ink-3">
                             <tr>
@@ -1510,7 +1511,7 @@ export function ASecurity() {
                             ))}
                         </tbody>
                     </table>
-                </div>
+                </TableWrap>
             ) : (
                 <EmptyState
                     title="No failed login events"

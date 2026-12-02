@@ -1,0 +1,17 @@
+{
+  "name": "legal-terms",
+  "project": "desktop",
+  "theme": "light",
+  "url": "/legal/terms",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 9,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1
+  },
+  "failed": []
+}

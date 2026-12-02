@@ -1,0 +1,83 @@
+
+Running 51 tests using 1 worker
+
+  ok  1 [mobile] › e2e\journeys.spec.js:24:3 › J1 anonymous browse › landing, legal, redirect and 404 (3.7s)
+  ok  2 [mobile] › e2e\journeys.spec.js:45:3 › J2 register, verify, logout, login › non-campus email is rejected (5.2s)
+  ok  3 [mobile] › e2e\journeys.spec.js:58:3 › J2 register, verify, logout, login › register + OTP verify signs in (6.2s)
+  ok  4 [mobile] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side (4.9s)
+  ok  5 [mobile] › e2e\journeys.spec.js:93:3 › J2 register, verify, logout, login › wrong password is a generic error, correct password logs in (7.6s)
+  ok  6 [mobile] › e2e\journeys.spec.js:108:3 › J3 vendor apply, pending banner, approval, meal creation › new student applies to sell and sees the pending banner with disabled controls (4.1s)
+  ok  7 [mobile] › e2e\journeys.spec.js:132:3 › J3 vendor apply, pending banner, approval, meal creation › admin approves, then vendor can publish a dish (2.2s)
+  ok  8 [mobile] › e2e\journeys.spec.js:146:3 › J3 vendor apply, pending banner, approval, meal creation › vendor adds a dish through the UI form (4.5s)
+  ok  9 [mobile] › e2e\journeys.spec.js:170:3 › J4-J7 order lifecycle (customer + vendor) › J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label (6.7s)
+  ok 10 [mobile] › e2e\journeys.spec.js:200:3 › J4-J7 order lifecycle (customer + vendor) › J5 unpaid order: customer sees Awaiting payment with Pay and Cancel; vendor never sees it (4.1s)
+  ok 11 [mobile] › e2e\journeys.spec.js:214:3 › J4-J7 order lifecycle (customer + vendor) › J6 cancel a paid order before prep: refund message; vanishes from vendor live view (4.1s)
+  ok 12 [mobile] › e2e\journeys.spec.js:228:3 › J4-J7 order lifecycle (customer + vendor) › J7 prep stages, handoff code is customer-only, vendor completes by code, customer reviews (4.6s)
+  ok 13 [mobile] › e2e\journeys.spec.js:256:3 › J8 support case and admin resolve (double-click guard) › student reports an order, admin resolves once (6.7s)
+  ok 14 [mobile] › e2e\journeys.spec.js:276:3 › J9 admin tabs › Conversations requires a reason first; Security tab and refund attention list load (2.4s)
+  ok 15 [mobile] › e2e\journeys.spec.js:289:3 › J10 suspended user › admin suspends a live session -> 401 handler clears storage and returns to login (3.3s)
+  ok 16 [mobile] › e2e\journeys.spec.js:312:3 › J11 XSS strings render inert › hostile dish name and note are plain text (6.8s)
+  ok 17 [mobile] › e2e\journeys.spec.js:325:3 › Polling frequency (recorded, not asserted) › customer orders and vendor dashboard request counts over 25s (56.7s)
+  ok 18 [small] › e2e\journeys.spec.js:24:3 › J1 anonymous browse › landing, legal, redirect and 404 (2.1s)
+  ok 19 [small] › e2e\journeys.spec.js:45:3 › J2 register, verify, logout, login › non-campus email is rejected (3.5s)
+  ok 20 [small] › e2e\journeys.spec.js:58:3 › J2 register, verify, logout, login › register + OTP verify signs in (5.1s)
+  ok 21 [small] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side (4.5s)
+  ok 22 [small] › e2e\journeys.spec.js:93:3 › J2 register, verify, logout, login › wrong password is a generic error, correct password logs in (5.3s)
+  ok 23 [small] › e2e\journeys.spec.js:108:3 › J3 vendor apply, pending banner, approval, meal creation › new student applies to sell and sees the pending banner with disabled controls (3.8s)
+  ok 24 [small] › e2e\journeys.spec.js:132:3 › J3 vendor apply, pending banner, approval, meal creation › admin approves, then vendor can publish a dish (1.2s)
+  ok 25 [small] › e2e\journeys.spec.js:146:3 › J3 vendor apply, pending banner, approval, meal creation › vendor adds a dish through the UI form (2.3s)
+  ok 26 [small] › e2e\journeys.spec.js:170:3 › J4-J7 order lifecycle (customer + vendor) › J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label (5.0s)
+  ok 27 [small] › e2e\journeys.spec.js:200:3 › J4-J7 order lifecycle (customer + vendor) › J5 unpaid order: customer sees Awaiting payment with Pay and Cancel; vendor never sees it (1.8s)
+  ok 28 [small] › e2e\journeys.spec.js:214:3 › J4-J7 order lifecycle (customer + vendor) › J6 cancel a paid order before prep: refund message; vanishes from vendor live view (1.8s)
+  ok 29 [small] › e2e\journeys.spec.js:228:3 › J4-J7 order lifecycle (customer + vendor) › J7 prep stages, handoff code is customer-only, vendor completes by code, customer reviews (2.3s)
+  ok 30 [small] › e2e\journeys.spec.js:256:3 › J8 support case and admin resolve (double-click guard) › student reports an order, admin resolves once (5.9s)
+  ok 31 [small] › e2e\journeys.spec.js:276:3 › J9 admin tabs › Conversations requires a reason first; Security tab and refund attention list load (2.2s)
+  ok 32 [small] › e2e\journeys.spec.js:289:3 › J10 suspended user › admin suspends a live session -> 401 handler clears storage and returns to login (3.1s)
+  ok 33 [small] › e2e\journeys.spec.js:312:3 › J11 XSS strings render inert › hostile dish name and note are plain text (4.2s)
+  ok 34 [small] › e2e\journeys.spec.js:325:3 › Polling frequency (recorded, not asserted) › customer orders and vendor dashboard request counts over 25s (54.4s)
+  ok 35 [desktop] › e2e\journeys.spec.js:24:3 › J1 anonymous browse › landing, legal, redirect and 404 (3.3s)
+  ok 36 [desktop] › e2e\journeys.spec.js:45:3 › J2 register, verify, logout, login › non-campus email is rejected (3.2s)
+  ok 37 [desktop] › e2e\journeys.spec.js:58:3 › J2 register, verify, logout, login › register + OTP verify signs in (5.0s)
+  x  38 [desktop] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side (13.8s)
+  -  39 [desktop] › e2e\journeys.spec.js:93:3 › J2 register, verify, logout, login › wrong password is a generic error, correct password logs in
+  ok 40 [desktop] › e2e\journeys.spec.js:108:3 › J3 vendor apply, pending banner, approval, meal creation › new student applies to sell and sees the pending banner with disabled controls (4.5s)
+  ok 41 [desktop] › e2e\journeys.spec.js:132:3 › J3 vendor apply, pending banner, approval, meal creation › admin approves, then vendor can publish a dish (1.3s)
+  ok 42 [desktop] › e2e\journeys.spec.js:146:3 › J3 vendor apply, pending banner, approval, meal creation › vendor adds a dish through the UI form (2.5s)
+  ok 43 [desktop] › e2e\journeys.spec.js:170:3 › J4-J7 order lifecycle (customer + vendor) › J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label (6.4s)
+  ok 44 [desktop] › e2e\journeys.spec.js:200:3 › J4-J7 order lifecycle (customer + vendor) › J5 unpaid order: customer sees Awaiting payment with Pay and Cancel; vendor never sees it (1.8s)
+  ok 45 [desktop] › e2e\journeys.spec.js:214:3 › J4-J7 order lifecycle (customer + vendor) › J6 cancel a paid order before prep: refund message; vanishes from vendor live view (1.8s)
+  ok 46 [desktop] › e2e\journeys.spec.js:228:3 › J4-J7 order lifecycle (customer + vendor) › J7 prep stages, handoff code is customer-only, vendor completes by code, customer reviews (2.2s)
+  ok 47 [desktop] › e2e\journeys.spec.js:256:3 › J8 support case and admin resolve (double-click guard) › student reports an order, admin resolves once (5.8s)
+  ok 48 [desktop] › e2e\journeys.spec.js:276:3 › J9 admin tabs › Conversations requires a reason first; Security tab and refund attention list load (2.5s)
+  ok 49 [desktop] › e2e\journeys.spec.js:289:3 › J10 suspended user › admin suspends a live session -> 401 handler clears storage and returns to login (3.3s)
+  ok 50 [desktop] › e2e\journeys.spec.js:312:3 › J11 XSS strings render inert › hostile dish name and note are plain text (4.2s)
+  ok 51 [desktop] › e2e\journeys.spec.js:325:3 › Polling frequency (recorded, not asserted) › customer orders and vendor dashboard request counts over 25s (54.9s)
+
+
+  1) [desktop] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side 
+
+    Error: expect(received).toBe(expected) // Object.is equality
+
+    Expected: 401
+    Received: 200
+
+    Call Log:
+    - Timeout 10000ms exceeded while waiting on the predicate
+
+      88 |     await expect(page).toHaveURL(/login/)
+      89 |     expect(await stewKeys(page)).toEqual([])
+    > 90 |     await expect.poll(async () => (await api('/auth/me/', { token })).status, { timeout: 10000 }).toBe(401)
+         |                                                                                                   ^
+      91 |   })
+      92 |
+      93 |   test('wrong password is a generic error, correct password logs in', async ({ page }) => {
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\journeys.spec.js:90:99
+
+    Error Context: e2e\test-results\artifacts\journeys-J2-register-verif-24a9f-vokes-the-token-server-side-desktop\error-context.md
+
+    Error Context: e2e\test-results\artifacts\journeys-J2-register-verif-24a9f-vokes-the-token-server-side-desktop\error-context.md
+
+  1 failed
+    [desktop] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side 
+  1 did not run
+  49 passed (6.5m)

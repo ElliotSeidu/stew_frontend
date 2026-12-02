@@ -1,0 +1,28 @@
+npm notice run stew@0.0.0 npx
+npm notice run modern-web-guidance legacy-scan src
+Modern Web Guidance Analyzer — src
+Found 5 modernization opportunities across 2 guides (scanned 38 guides with deterministic rules; ~20% of the guidance corpus):
+Note: Static analysis results are provisional — verify against the Keep/Drop criteria below.
+Skipped 1 docs and test file (pass --include-docs-and-tests to scan).
+
+* dark-mode-toggle (1 finding)
+  Dark mode toggles that persist theme overrides in localStorage and toggle root .dark classes or data-theme attributes should update <meta name="color-scheme"> ("light dark", "light", "dark") paired with CSS color-scheme and light-dark().
+  Keep when: JavaScript implements a user-facing dark/light theme override stored in localStorage and applies it by toggli…
+  Drop when: The code already updates <meta name="color-scheme"> content ("light dark", "light", "dark"); The code only re…
+  - context/Providers.jsx:24
+    document.documentElement.classList.toggle('dark', d)
+
+* js (4 findings)
+  Replace shallow-copy array sorting, reversing, and reverse search with toSorted(), toReversed(), findLast(), and findLastIndex().
+  Keep when: Array (or TypedArray via .slice()) copied via [...arr], arr.slice(), arr.slice(0), or arr.concat()
+  Drop when: Spread [...x] on non-Array iterable (Set, Map, NodeList, HTMLCollection, DOMTokenList, FileList, arguments, s…
+  - pages/admin/Admin.jsx:598
+    return [...raw].sort(
+  - pages/customer/Discover.jsx:69
+    if (sort === 'low') r = [...r].sort((a, b) => a.price - b.price)
+  - pages/customer/Discover.jsx:70
+    if (sort === 'high') r = [...r].sort((a, b) => b.price - a.price)
+  - pages/customer/Discover.jsx:71
+    if (sort === 'rating') r = [...r].sort((a, b) => (b.rating || 0) - (a.rating ||…
+
+Retrieve a guide: npx modern-web-guidance retrieve <guide-id>

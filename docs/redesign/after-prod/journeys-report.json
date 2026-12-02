@@ -1,0 +1,200 @@
+{
+  "config": {
+    "argv": [
+      "C:\\Program Files\\nodejs\\node.exe",
+      "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\node_modules\\@playwright\\test\\cli.js",
+      "test",
+      "e2e/journeys.spec.js",
+      "--project=mobile",
+      "--project=small",
+      "--project=desktop"
+    ],
+    "configFile": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\playwright.config.js",
+    "rootDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e",
+    "failOnFlakyTests": false,
+    "forbidOnly": false,
+    "fullyParallel": false,
+    "globalSetup": null,
+    "globalTeardown": null,
+    "globalTimeout": 0,
+    "grep": {},
+    "grepInvert": null,
+    "maxFailures": 0,
+    "metadata": {},
+    "preserveOutput": "always",
+    "projects": [
+      {
+        "outputDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "mobile",
+        "name": "mobile",
+        "testDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "small",
+        "name": "small",
+        "testDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      },
+      {
+        "outputDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/test-results/artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "id": "desktop",
+        "name": "desktop",
+        "testDir": "C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e",
+        "testIgnore": [],
+        "testMatch": [
+          "**/*.@(spec|test).?(c|m)[jt]s?(x)"
+        ],
+        "timeout": 120000
+      }
+    ],
+    "filteredProjects": [
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\test-results\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "mobile",
+        "testDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "snapshotDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://localhost:4173",
+          "channel": "chrome",
+          "trace": "off",
+          "serviceWorkers": "block",
+          "viewport": {
+            "width": 375,
+            "height": 812
+          },
+          "isMobile": false
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "mobile"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\test-results\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "small",
+        "testDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "snapshotDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://localhost:4173",
+          "channel": "chrome",
+          "trace": "off",
+          "serviceWorkers": "block",
+          "viewport": {
+            "width": 360,
+            "height": 640
+          },
+          "isMobile": false
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "small"
+      },
+      {
+        "grep": {},
+        "grepInvert": null,
+        "outputDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\test-results\\artifacts",
+        "repeatEach": 1,
+        "retries": 0,
+        "metadata": {},
+        "name": "desktop",
+        "testDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "snapshotDir": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e",
+        "testIgnore": [],
+        "testMatch": "**/*.@(spec|test).?(c|m)[jt]s?(x)",
+        "timeout": 120000,
+        "use": {
+          "baseURL": "http://localhost:4173",
+          "channel": "chrome",
+          "trace": "off",
+          "serviceWorkers": "block",
+          "viewport": {
+            "width": 1280,
+            "height": 800
+          },
+          "isMobile": false
+        },
+        "dependencies": [],
+        "ignoreSnapshots": false,
+        "__projectId": "desktop"
+      }
+    ],
+    "quiet": false,
+    "reporter": [
+      [
+        "list",
+        null
+      ],
+      [
+        "json",
+        {
+          "outputFile": "docs/redesign/after-prod/journeys-report.json"
+        }
+      ]
+    ],
+    "reportSlowTests": {
+      "max": 5,
+      "threshold": 300000
+    },
+    "shard": null,
+    "tags": [],
+    "updateSnapshots": "default",
+    "updateSourceMethod": "patch",
+    "version": "1.65.1",
+    "workers": 1,
+    "webServer": null
+  },
+  "suites": [],
+  "errors": [
+    {
+      "message": "First argument must use the object destructuring pattern: _f",
+      "location": {
+        "file": "C:\\Users\\ellio\\Desktop\\fullstack\\stew_fullstack\\stew\\e2e\\journeys.spec.js",
+        "line": 12,
+        "column": 6
+      },
+      "snippet": "\u001b[90m   at \u001b[39mjourneys.spec.js:12\n\n \u001b[90m 10 |\u001b[39m \u001b[36mconst\u001b[39m summary \u001b[33m=\u001b[39m {}\n \u001b[90m 11 |\u001b[39m \u001b[36mconst\u001b[39m note \u001b[33m=\u001b[39m (k\u001b[33m,\u001b[39m v) \u001b[33m=>\u001b[39m { summary[k] \u001b[33m=\u001b[39m v }\n\u001b[31m\u001b[1m>\u001b[22m\u001b[39m\u001b[90m 12 |\u001b[39m test\u001b[33m.\u001b[39mafterAll((_f\u001b[33m,\u001b[39m info) \u001b[33m=>\u001b[39m {\n \u001b[90m    |\u001b[39m      \u001b[31m\u001b[1m^\u001b[22m\u001b[39m\n \u001b[90m 13 |\u001b[39m   save(path\u001b[33m.\u001b[39mjoin(\u001b[33mOUT\u001b[39m\u001b[33m,\u001b[39m \u001b[32m'journeys'\u001b[39m\u001b[33m,\u001b[39m \u001b[32m`summary-${info?.project?.name || 'x'}.json`\u001b[39m)\u001b[33m,\u001b[39m summary)\n \u001b[90m 14 |\u001b[39m })\n \u001b[90m 15 |\u001b[39m"
+    }
+  ],
+  "stats": {
+    "startTime": "2026-12-02T01:36:50.869Z",
+    "duration": 402.1680000000001,
+    "expected": 0,
+    "skipped": 0,
+    "unexpected": 0,
+    "flaky": 0
+  }
+}

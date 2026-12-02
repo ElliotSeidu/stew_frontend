@@ -1,0 +1,28 @@
+{
+  "name": "a-payouts",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/admin/payouts",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 1,
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 1
+    }
+  ],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 22,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1,
+    "GET /api/payouts/": 1,
+    "GET /api/payouts/batches/": 1
+  },
+  "failed": [
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

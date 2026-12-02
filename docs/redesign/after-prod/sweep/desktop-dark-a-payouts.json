@@ -1,0 +1,24 @@
+{
+  "name": "a-payouts",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/admin/payouts",
+  "title": "Admin payouts | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 20,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1,
+    "GET /api/payouts/": 1,
+    "GET /api/payouts/batches/": 1
+  },
+  "failed": [
+    "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
+    "POST /api/analytics/events/ net::ERR_ABORTED",
+    "GET /favicon.svg net::ERR_ABORTED"
+  ]
+}

@@ -1,0 +1,43 @@
+{
+  "J1.small": {
+    "consoleErrors": [],
+    "csp": [],
+    "failed": [
+      "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "GET /api/meals/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED"
+    ]
+  },
+  "J4.small": {
+    "orderIdShape": "STW-…",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "csp": []
+  },
+  "J8": {
+    "resolvePostsOnDoubleClick": 1
+  },
+  "J9.small": {
+    "consoleErrors": []
+  },
+  "J10": {
+    "remainingKeysAfter401": []
+  },
+  "polling.small": {
+    "customerOrders25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 9
+    },
+    "vendorDashboard25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 5,
+      "/api/payouts/": 5
+    }
+  }
+}

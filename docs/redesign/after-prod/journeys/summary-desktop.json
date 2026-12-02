@@ -1,0 +1,15 @@
+{
+  "polling.desktop": {
+    "customerOrders25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 9
+    },
+    "vendorDashboard25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 5,
+      "/api/payouts/": 5
+    }
+  }
+}

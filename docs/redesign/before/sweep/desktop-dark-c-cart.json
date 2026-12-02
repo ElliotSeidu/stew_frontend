@@ -1,0 +1,20 @@
+{
+  "name": "c-cart",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/cart",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 20,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1
+  },
+  "failed": [
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

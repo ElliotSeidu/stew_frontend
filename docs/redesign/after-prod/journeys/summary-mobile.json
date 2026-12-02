@@ -1,0 +1,44 @@
+{
+  "J1.mobile": {
+    "consoleErrors": [],
+    "csp": [],
+    "failed": [
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED"
+    ]
+  },
+  "J4.mobile": {
+    "orderIdShape": "STW-…",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "csp": []
+  },
+  "J8": {
+    "resolvePostsOnDoubleClick": 1
+  },
+  "J9.mobile": {
+    "consoleErrors": []
+  },
+  "J10": {
+    "remainingKeysAfter401": [
+      "stew.favs",
+      "stew.cart"
+    ]
+  },
+  "polling.mobile": {
+    "customerOrders25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 9
+    },
+    "vendorDashboard25s": {
+      "/api/analytics/events/": 1,
+      "/api/auth/me/": 1,
+      "/api/orders/": 5,
+      "/api/payouts/": 5
+    }
+  }
+}

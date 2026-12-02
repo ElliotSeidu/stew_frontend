@@ -26,3 +26,11 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Playwright
+test-results/
+playwright-report/
+.env.qa
+e2e/docs/
+e2e/test-results/
+e2e/playwright-report/

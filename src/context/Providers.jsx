@@ -22,7 +22,9 @@ function ThemeProvider({ children }) {
     const apply = () => {
       const d = mode === 'dark' || (mode === 'system' && mq.matches)
       document.documentElement.classList.toggle('dark', d)
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', d ? '#000000' : '#06B6D4')
+      // Keep browser UI (form controls, scrollbars) in step with the chosen theme.
+      document.querySelector('meta[name="color-scheme"]')?.setAttribute('content', mode === 'system' ? 'light dark' : mode)
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', d ? '#12100c' : '#0E7490')
       setDark(d)
     }
     apply()
@@ -38,14 +40,16 @@ function ToastProvider({ children }) {
   const toast = useCallback((msg, tone = 'ok') => {
     const id = uid()
     setList((l) => [...l, { id, msg, tone }])
-    setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 3500)
+    setTimeout(() => setList((l) => l.filter((x) => x.id !== id)), 5000)
   }, [])
   return (
     <ToastCtx.Provider value={toast}>
       {children}
-      <div aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-28 z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
+      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
         {list.map((t) => (
-          <div key={t.id} className={`rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${t.tone === 'bad' ? 'bg-bad text-on-solid' : 'bg-ink text-canvas'}`}>{t.msg}</div>
+          <div key={t.id} className={`max-w-md rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${t.tone === 'bad' ? 'bg-bad text-on-solid' : 'bg-ink text-canvas'}`}>
+            <span className="sr-only">{t.tone === 'bad' ? 'Problem: ' : ''}</span>{t.msg}
+          </div>
         ))}
       </div>
     </ToastCtx.Provider>
