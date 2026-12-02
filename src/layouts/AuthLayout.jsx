@@ -10,7 +10,7 @@ export default function AuthLayout() {
         <a href="/" aria-label="STEW"><Logo /></a>
         <ThemeToggle />
       </header>
-      <main className="mx-auto max-w-md px-4 pb-12 pt-2"><Outlet /></main>
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-md px-4 pb-12 pt-2"><Outlet /></main>
       <footer className="pb-8 text-center text-xs text-ink-3">
         <Link to="/app/legal/terms" className="hover:underline">Terms</Link> · <Link to="/app/legal/privacy" className="hover:underline">Privacy</Link>
       </footer>

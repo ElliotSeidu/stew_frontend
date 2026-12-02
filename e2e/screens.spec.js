@@ -69,7 +69,7 @@ const NAMES = [
 ]
 
 for (const theme of THEMES) {
-  for (const [name, rawUrl] of NAMES) {
+  for (const [name] of NAMES) {
     test(`sweep ${theme} ${name}`, async ({ page }, info) => {
       test.skip(info.project.name === 'small', 'sweep runs at 375 and 1280 only')
       const route = ALL().find(([n]) => n === name)

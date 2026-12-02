@@ -2,14 +2,14 @@
 // Locators use roles, visible text and existing hooks only, so a restyle must not break them.
 import { test, expect } from '@playwright/test'
 import {
-  OUT, api, apiLogin, clearRateLimits, restock, createPaidOrder, meals, pickMeal, loginAs, readOtp, uniqueEmail,
+  OUT, api, apiLogin, clearRateLimits, restock, freshCustomer, useSession, createPaidOrder, pickMeal, loginAs, readOtp, uniqueEmail,
   watch, save, shot, trayFor, ACCOUNTS,
 } from './lib.js'
 import path from 'node:path'
 
 const summary = {}
 const note = (k, v) => { summary[k] = v }
-test.afterAll(({}, info) => {
+test.afterAll((_f, info) => {
   save(path.join(OUT, 'journeys', `summary-${info?.project?.name || 'x'}.json`), summary)
 })
 
@@ -40,6 +40,7 @@ test.describe('J1 anonymous browse', () => {
 
 test.describe.serial('J2 register, verify, logout, login', () => {
   const email = uniqueEmail('j2')
+  test.beforeEach(() => clearRateLimits())
   test('non-campus email is rejected', async ({ page }) => {
     await page.goto('/app/signup')
     await page.getByLabel('Full name').fill('Qa Tester')
@@ -157,17 +158,17 @@ test.describe.serial('J3 vendor apply, pending banner, approval, meal creation',
 })
 
 test.describe.serial('J4-J7 order lifecycle (customer + vendor)', () => {
-  let cust, vend, m1, orderId
+  let cust, vend, m1
 
   test.beforeAll(async () => {
-    cust = await apiLogin('customer')
+    cust = await freshCustomer('life')
     vend = await apiLogin('vendor')
     m1 = (await pickMeal('v1', 0))
   })
 
   test('J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label', async ({ page, browser }, info) => {
     const w = watch(page)
-    await loginAs(page, 'customer', null)
+    await useSession(page, cust, null)
     await page.evaluate((t) => localStorage.setItem('stew.cart', JSON.stringify(t)), trayFor(m1))
     await page.goto('/app/cart')
     await page.getByRole('link', { name: /go to checkout/i }).or(page.getByRole('button', { name: /go to checkout/i })).click()
@@ -182,7 +183,6 @@ test.describe.serial('J4-J7 order lifecycle (customer + vendor)', () => {
     await payBtn.click()
     await page.getByTestId('mock-pay-confirm').click()
     await expect(page).toHaveURL(/\/app\/orders\/[^/]+/, { timeout: 30000 })
-    orderId = page.url().match(/orders\/([^/?]+)/)[1]
     await expect(page.locator('body')).toContainText(/payment received|paid|held/i)
 
     // vendor browser context
@@ -202,7 +202,7 @@ test.describe.serial('J4-J7 order lifecycle (customer + vendor)', () => {
     expect(JSON.stringify(vlist.data)).not.toContain(unpaid.id)
     const vget = await api(`/orders/${unpaid.id}/`, { token: vend.token })
     expect(vget.status).toBe(404)
-    await loginAs(page, 'customer', `/app/orders/${unpaid.id}`)
+    await useSession(page, cust, `/app/orders/${unpaid.id}`)
     await expect(page.getByTestId('awaiting-payment-card')).toBeVisible()
     await expect(page.getByRole('button', { name: /^pay/i }).or(page.getByRole('link', { name: /^pay/i })).first()).toBeVisible()
     await page.getByTestId('awaiting-payment-card').getByRole('button', { name: /^cancel$/i }).click()
@@ -214,7 +214,7 @@ test.describe.serial('J4-J7 order lifecycle (customer + vendor)', () => {
     const paid = await createPaidOrder(cust.token, { vendorId: 'v1', meals: [(await pickMeal('v1', 2))] })
     let vlist = await api('/orders/?scope=vendor', { token: vend.token })
     expect(JSON.stringify(vlist.data)).toContain(paid.id)
-    await loginAs(page, 'customer', `/app/orders/${paid.id}`)
+    await useSession(page, cust, `/app/orders/${paid.id}`)
     await page.getByRole('button', { name: /^cancel order$/i }).click()
     await page.getByRole('button', { name: /^yes, cancel/i }).click()
     await expect(page.locator('body')).toContainText(/refund/i, { timeout: 15000 })
@@ -234,7 +234,7 @@ test.describe.serial('J4-J7 order lifecycle (customer + vendor)', () => {
     const vview = await api(`/orders/${o.id}/`, { token: vend.token })
     expect(cview.data.handoffCode).toMatch(/^\d{6}$/)
     expect(vview.data.handoffCode ?? null).toBeNull()
-    await loginAs(page, 'customer', `/app/orders/${o.id}`)
+    await useSession(page, cust, `/app/orders/${o.id}`)
     await expect(page.locator('body')).toContainText(cview.data.handoffCode)
     // no phone numbers or emails of the other party in the customer view
     const text = await page.locator('body').innerText()

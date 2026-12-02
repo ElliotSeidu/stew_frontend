@@ -248,28 +248,22 @@ export function MealCard({ meal, onAdd, onOpenDetail, className = "" }) {
     const key = "m:" + meal.id;
     const out = meal.left === 0;
     const closed = !meal.open;
-
-    const handleCardClick = () => {
-        if (onOpenDetail) onOpenDetail(meal);
-    };
+    const open = () => onOpenDetail && onOpenDetail(meal);
 
     return (
         <article
-            onClick={handleCardClick}
+            onClick={open}
             className={cx(
-                "group relative flex flex-col rounded-3xl border border-line/70 bg-surface/90 p-2.5 sm:p-3.5 shadow-xs transition-all duration-300 hover:border-brand/40 hover:bg-surface hover:shadow-md cursor-pointer",
+                "cv-auto group relative flex cursor-pointer flex-col overflow-hidden rounded-2xl border border-line bg-surface shadow-xs transition-shadow duration-200 hover:shadow-md",
                 className
             )}
         >
-            {/* Food Visual with floating favorite and status badge */}
-            <div className="relative overflow-hidden rounded-2xl bg-sunken aspect-[4/3] w-full flex items-center justify-center">
+            <div className="relative aspect-[4/3] w-full overflow-hidden bg-sunken">
                 <Food
                     meal={meal}
                     frame=""
-                    className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+                    className="h-full w-full object-cover"
                 />
-
-                {/* Floating Favorite Button on Image */}
                 <button
                     type="button"
                     aria-pressed={isFav(key)}
@@ -282,75 +276,75 @@ export function MealCard({ meal, onAdd, onOpenDetail, className = "" }) {
                         e.stopPropagation();
                         toggle(key);
                     }}
-                    className="absolute right-2 top-2 grid h-8 w-8 place-items-center rounded-full bg-surface/85 backdrop-blur-md shadow-xs transition hover:scale-110 active:scale-90 text-ink"
+                    className="absolute right-1.5 top-1.5 z-10 grid h-11 w-11 place-items-center"
                 >
-                    <Heart
-                        className={cx(
-                            "h-4 w-4",
-                            isFav(key) ? "fill-bad text-bad" : "text-ink-3"
-                        )}
-                    />
+                    <span className="grid h-8 w-8 place-items-center rounded-full bg-surface/90 shadow-xs">
+                        <Heart
+                            aria-hidden="true"
+                            className={cx(
+                                "h-4 w-4",
+                                isFav(key) ? "fill-bad text-bad" : "text-ink-2"
+                            )}
+                        />
+                    </span>
                 </button>
-
-                {/* Badges */}
                 {meal.left > 0 && meal.left <= 5 && (
-                    <Badge
-                        tone="warn"
-                        className="absolute left-2 bottom-2 text-[10px] !py-0.5 !px-2 backdrop-blur-xs"
-                    >
-                        {meal.left} left
+                    <Badge tone="warn" className="absolute bottom-2 left-2">
+                        Only {meal.left} left
                     </Badge>
                 )}
                 {out && (
-                    <Badge
-                        tone="bad"
-                        className="absolute left-2 bottom-2 text-[10px] !py-0.5 !px-2 backdrop-blur-xs"
-                    >
+                    <Badge tone="bad" className="absolute bottom-2 left-2">
                         Sold out
                     </Badge>
                 )}
             </div>
 
-            {/* Content Section below image */}
-            <div className="pt-2.5 px-0.5 flex-1 flex flex-col justify-between space-y-1">
-                <div>
-                    <h3 className="font-extrabold text-sm sm:text-base text-ink line-clamp-1 group-hover:text-brand-strong transition-colors leading-snug">
+            <div className="flex flex-1 flex-col gap-1 p-3">
+                <h3 className="text-[15px] font-extrabold leading-snug text-ink">
+                    <button
+                        type="button"
+                        onClick={(e) => {
+                            e.stopPropagation();
+                            open();
+                        }}
+                        className="line-clamp-2 text-left after:absolute after:inset-0 after:content-['']"
+                    >
                         {meal.name}
-                    </h3>
-                    <div className="mt-1 flex items-center justify-between text-[11px] font-semibold text-ink-3">
-                        <span className="truncate max-w-[85px] sm:max-w-[120px]">
-                            {meal.vendorName}
-                        </span>
-                        {Number(meal.rating) > 0 &&
-                        (meal.reviews === undefined ||
-                            Number(meal.reviews) > 0) ? (
-                            <span className="flex items-center gap-0.5 text-ink-2 font-bold shrink-0">
-                                <ThumbsUp className="h-3 w-3 text-brand-strong" />
-                                <span>{meal.rating}</span>
+                    </button>
+                </h3>
+                <p className="flex items-center justify-between gap-2 text-xs font-medium text-ink-2">
+                    <span className="truncate">{meal.vendorName}</span>
+                    {Number(meal.rating) > 0 &&
+                    (meal.reviews === undefined || Number(meal.reviews) > 0) ? (
+                        <span className="flex shrink-0 items-center gap-1 font-bold text-ink">
+                            <ThumbsUp
+                                aria-hidden="true"
+                                className="h-3.5 w-3.5 text-brand-strong"
+                            />
+                            <span>
+                                {meal.rating}
+                                <span className="sr-only"> out of 5</span>
                             </span>
-                        ) : (
-                            <span className="text-[10px] font-medium text-ink-3 shrink-0">
-                                No ratings yet
-                            </span>
-                        )}
-                    </div>
-                </div>
-
-                {/* Bottom Price & Add Action Row */}
-                <div className="mt-2.5 flex items-center justify-between gap-1 border-t border-line/60 pt-2">
-                    <div className="min-w-0">
-                        <span className="text-[10px] font-bold uppercase tracking-wider text-ink-3 block leading-none">
-                            Price
                         </span>
-                        <Price
-                            v={meal.price}
-                            className="text-sm sm:text-base font-black text-ink leading-tight"
-                        />
-                    </div>
+                    ) : (
+                        <span className="shrink-0 text-ink-3">New</span>
+                    )}
+                </p>
+                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                    <Price
+                        v={meal.price}
+                        className="text-base font-black text-accent"
+                    />
                     <Button
                         size="sm"
-                        className="!h-8 !px-3.5 text-xs font-black !rounded-full shadow-xs shrink-0"
+                        className="relative z-10 shrink-0"
                         disabled={out || closed}
+                        aria-label={
+                            closed || out
+                                ? undefined
+                                : `Add ${meal.name} to tray`
+                        }
                         onClick={(e) => {
                             e.stopPropagation();
                             onAdd(meal);
@@ -426,22 +420,20 @@ export function VendorCard({ vendor }) {
 export function MealCardSkeleton({ className = "" }) {
     return (
         <div
+            aria-hidden="true"
             className={cx(
-                "flex flex-col rounded-3xl border border-line/70 bg-surface p-2.5 sm:p-3.5 shadow-xs space-y-2.5",
+                "flex flex-col overflow-hidden rounded-2xl border border-line bg-surface",
                 className
             )}
         >
-            <div className="aspect-[4/3] w-full animate-pulse rounded-2xl bg-sunken" />
-            <div className="space-y-1.5 px-0.5">
-                <div className="h-4 w-3/4 animate-pulse rounded-full bg-sunken" />
-                <div className="flex justify-between items-center">
-                    <div className="h-3 w-1/3 animate-pulse rounded-full bg-sunken" />
-                    <div className="h-3 w-10 animate-pulse rounded-full bg-sunken" />
+            <div className="skeleton aspect-[4/3] w-full rounded-none" />
+            <div className="space-y-2 p-3">
+                <div className="skeleton h-4 w-3/4" />
+                <div className="skeleton h-3 w-1/2" />
+                <div className="flex items-center justify-between pt-2">
+                    <div className="skeleton h-5 w-16" />
+                    <div className="skeleton h-9 w-14 rounded-full" />
                 </div>
-            </div>
-            <div className="mt-auto flex items-center justify-between border-t border-line/60 pt-2 px-0.5">
-                <div className="h-4 w-14 animate-pulse rounded-full bg-sunken" />
-                <div className="h-8 w-14 animate-pulse rounded-full bg-sunken" />
             </div>
         </div>
     );
@@ -468,24 +460,20 @@ export function VendorCardSkeleton({ className = "" }) {
 export function OrderCardSkeleton({ className = "" }) {
     return (
         <div
+            aria-hidden="true"
             className={cx(
-                "rounded-3xl border border-line/70 bg-surface p-5 space-y-3 shadow-xs",
+                "space-y-3 rounded-2xl border border-line bg-surface p-4 sm:p-5",
                 className
             )}
         >
             <div className="flex items-center justify-between gap-2">
-                <div className="h-4 w-20 animate-pulse rounded bg-sunken" />
-                <div className="flex gap-1.5">
-                    <div className="h-5 w-16 animate-pulse rounded-full bg-sunken" />
-                    <div className="h-5 w-24 animate-pulse rounded-full bg-sunken" />
-                </div>
+                <div className="skeleton h-5 w-24" />
+                <div className="skeleton h-6 w-20 rounded-full" />
             </div>
-            <div className="h-4 w-1/2 animate-pulse rounded bg-sunken" />
-            <div className="h-3 w-1/3 animate-pulse rounded bg-sunken" />
-            <div className="flex items-center justify-between border-t border-line/70 pt-2">
-                <div className="h-3 w-28 animate-pulse rounded bg-sunken" />
-                <div className="h-4 w-16 animate-pulse rounded bg-sunken" />
-            </div>
+            <div className="skeleton h-4 w-2/3" />
+            <div className="skeleton h-6 w-28 rounded-full" />
+            <div className="skeleton h-5 w-4/5" />
+            <div className="skeleton h-11 w-full rounded-xl" />
         </div>
     );
 }

@@ -32,6 +32,7 @@ import {
     Textarea,
     TruncationNotice,
 } from "../../components/ui";
+import { OrderCardSkeleton } from "../../components/cards";
 import { CAMPUS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
@@ -898,19 +899,19 @@ export function VDashboard() {
                 ].map(([l, v]) => (
                     <Card
                         key={l}
-                        className="!p-2.5 sm:!p-4 overflow-hidden flex flex-col justify-between"
+                        className="flex flex-col justify-between overflow-hidden !p-3 sm:!p-4"
                     >
-                        <p className="text-[11px] sm:text-xs font-semibold text-ink-3 truncate leading-tight">
+                        <p className="text-xs font-semibold leading-tight text-ink-2">
                             {l}
                         </p>
-                        <p className="num mt-1 text-xs xs:text-sm sm:text-lg md:text-xl font-black text-ink truncate whitespace-nowrap">
+                        <p className="num mt-1 whitespace-nowrap text-[0.8125rem] font-black leading-tight text-ink min-[400px]:text-lg sm:text-2xl">
                             {v}
                         </p>
                     </Card>
                 ))}
             </div>
 
-            <div className="flex gap-2">
+            <div role="group" aria-label="Order filters" className="flex gap-2 overflow-x-auto pb-1 no-scrollbar">
                 {[
                     ["active", "In progress"],
                     ["ready", "Ready"],
@@ -921,6 +922,7 @@ export function VDashboard() {
                         key={id}
                         size="sm"
                         variant={filter === id ? "primary" : "outline"}
+                        aria-pressed={filter === id}
                         onClick={() => setFilter(id)}
                     >
                         {label}
@@ -929,11 +931,16 @@ export function VDashboard() {
             </div>
 
             {loading ? (
-                <Card className="p-6 text-sm text-ink-3">
-                    Loading your kitchen orders…
-                </Card>
+                <div role="status" aria-live="polite">
+                    <span className="sr-only">Loading your kitchen orders…</span>
+                    <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-hidden="true">
+                        {[0, 1, 2, 3].map((i) => (
+                            <OrderCardSkeleton key={i} />
+                        ))}
+                    </div>
+                </div>
             ) : list.length ? (
-                <ul className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <ul className="grid grid-cols-1 gap-3 md:grid-cols-2 md:gap-4">
                     {list.map((o) => {
                         const stage = o.stage || "accepted";
                         const stageMeta = PREP_STAGES[stageIndex(stage)];
@@ -944,11 +951,11 @@ export function VDashboard() {
                         return (
                             <li
                                 key={o.id}
-                                className="flex flex-col justify-between rounded-3xl border border-line/70 bg-surface p-5 shadow-xs transition hover:shadow-md"
+                                className="cv-auto flex flex-col justify-between rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5"
                             >
                                 <div className="flex flex-wrap items-start justify-between gap-2">
                                     <div>
-                                        <p className="num font-bold">
+                                        <p className="num text-base font-black">
                                             {o.code}
                                         </p>
                                         <p className="text-sm text-ink-2">
@@ -959,7 +966,8 @@ export function VDashboard() {
                                                 o.payment?.paidAt || o.paidAt,
                                                 nowTick
                                             ) && (
-                                                <p className="text-xs text-ink-3">
+                                                <p className="mt-1.5 inline-flex items-center gap-1 rounded-full bg-sunken px-2.5 py-1 text-xs font-bold text-ink-2">
+                                                    <Clock aria-hidden="true" className="h-3.5 w-3.5" />
                                                     {formatReceivedAgo(
                                                         o.payment?.paidAt ||
                                                             o.paidAt,
@@ -997,18 +1005,32 @@ export function VDashboard() {
                                     </div>
                                 </div>
 
-                                <p className="mt-2 font-semibold">{o.items}</p>
+                                <p className="mt-3 text-base font-extrabold leading-snug">{o.items}</p>
+                                {!isCancelled && (
+                                    <div
+                                        role="img"
+                                        aria-label={`Preparation stage: ${stageMeta.label}, step ${stageIndex(stage) + 1} of ${PREP_STAGES.length}`}
+                                        className="mt-2 flex gap-1"
+                                    >
+                                        {PREP_STAGES.map((st, i) => (
+                                            <span
+                                                key={st.id}
+                                                className={`h-1.5 flex-1 rounded-full ${i <= stageIndex(stage) ? "bg-ok" : "bg-line"}`}
+                                            />
+                                        ))}
+                                    </div>
+                                )}
                                 {o.note && (
                                     <p className="mt-1 rounded-lg bg-warn-soft px-2 py-1 text-xs text-warn">
                                         Note: {o.note}
                                     </p>
                                 )}
                                 <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-ink-2">
-                                    <span className="num">
+                                    <span className="num font-extrabold text-ink">
                                         {money(o.total)}
                                     </span>
                                     <span className="inline-flex items-center gap-1">
-                                        <MapPin className="h-3.5 w-3.5" />
+                                        <MapPin aria-hidden="true" className="h-3.5 w-3.5" />
                                         {o.area}
                                     </span>
                                     <span className="inline-flex items-center gap-1">

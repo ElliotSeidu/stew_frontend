@@ -1,46 +1,82 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* ==========================================================================
+   STEW design tokens (see docs/redesign/DESIGN_BRIEF.md)
+   Warm cream canvas + deep teal (trust) + paprika accent (appetite).
+   All text pairs are >= 4.5:1 (WCAG 2.2 AA); status colours are always paired
+   with an icon or label, never colour alone.
+   ========================================================================== */
 :root {
-    --canvas: #f3fafc;
+    color-scheme: light;
+    --canvas: #fffaf3;
     --surface: #ffffff;
-    --sunken: #e6f4f8;
-    --line: #d3e6ec;
-    --ink: #0a1a20;
-    --ink-2: #3f555c;
-    --ink-3: #5a7078;
-    --brand: #06b6d4;
-    --brand-strong: #0e7490;
-    --brand-soft: #ddf6fb;
-    --on-brand: #022b33;
-    --ok: #15803d;
-    --ok-soft: #e3f5ea;
-    --warn: #b45309;
-    --warn-soft: #fef3c7;
-    --bad: #b91c1c;
-    --bad-soft: #fee2e2;
+    --sunken: #f6efe4;
+    --line: #e6dccb;
+    --ink: #1f1a14;
+    --ink-2: #4d4338;
+    --ink-3: #6b5f52;
+    --brand: #0e7490;
+    --brand-strong: #0b5f78;
+    --brand-soft: #e0f2f6;
+    --on-brand: #ffffff;
+    --brand-ink: #06303b;
+    --accent: #c2410c;
+    --accent-soft: #fde9dc;
+    --on-accent: #ffffff;
+    --ok: #166534;
+    --ok-soft: #e1f3e6;
+    --warn: #8a4a05;
+    --warn-soft: #fdf0c9;
+    --bad: #b42318;
+    --bad-soft: #fde7e4;
     --on-solid: #ffffff;
+    --focus: #0e7490;
+
+    /* radius scale */
+    --r-sm: 0.5rem;
+    --r-md: 0.875rem;
+    --r-lg: 1.25rem;
+    --r-pill: 999px;
+    /* elevation: flat -> raised -> floating */
+    --e-1: 0 1px 2px rgb(60 40 10 / 0.08);
+    --e-2: 0 4px 14px rgb(60 40 10 / 0.1);
+    --e-3: 0 14px 40px rgb(60 40 10 / 0.18);
+    /* motion */
+    --dur-fast: 120ms;
+    --dur: 200ms;
+    --ease: cubic-bezier(0.2, 0, 0, 1);
+    /* touch target */
+    --tap: 2.75rem;
 }
 .dark {
     color-scheme: dark;
-    --canvas: #000000;
-    --surface: #0b0b0c;
-    --sunken: #141516;
-    --line: #232a2d;
-    --ink: #f1fafc;
-    --ink-2: #a8bcc2;
-    --ink-3: #8ca2a9;
-    --brand: #06b6d4;
-    --brand-strong: #22d3ee;
-    --brand-soft: #052a33;
-    --on-brand: #00181d;
+    --canvas: #12100c;
+    --surface: #1c1915;
+    --sunken: #26221c;
+    --line: #3a342b;
+    --ink: #f7f1e8;
+    --ink-2: #cbbfae;
+    --ink-3: #a89b88;
+    --brand: #22c5e0;
+    --brand-strong: #5dd6ec;
+    --brand-soft: #0b2f38;
+    --on-brand: #062a32;
+    --brand-ink: #041d24;
+    --accent: #fb923c;
+    --accent-soft: #3a1f0d;
+    --on-accent: #1d0d03;
     --ok: #4ade80;
-    --ok-soft: #052e16;
+    --ok-soft: #0f2e1a;
     --warn: #fbbf24;
-    --warn-soft: #2b1d04;
+    --warn-soft: #33250a;
     --bad: #f87171;
-    --bad-soft: #2d0b0b;
-    --on-solid: #0a0a0a;
+    --bad-soft: #3a1311;
+    --on-solid: #12100c;
+    --focus: #5dd6ec;
+    --e-1: 0 1px 2px rgb(0 0 0 / 0.5);
+    --e-2: 0 4px 14px rgb(0 0 0 / 0.5);
+    --e-3: 0 14px 40px rgb(0 0 0 / 0.65);
 }
 
 @theme inline {
@@ -57,6 +93,10 @@
     --color-brand-strong: var(--brand-strong);
     --color-brand-soft: var(--brand-soft);
     --color-on-brand: var(--on-brand);
+    --color-brand-ink: var(--brand-ink);
+    --color-accent: var(--accent);
+    --color-accent-soft: var(--accent-soft);
+    --color-on-accent: var(--on-accent);
     --color-ok: var(--ok);
     --color-ok-soft: var(--ok-soft);
     --color-warn: var(--warn);
@@ -64,6 +104,12 @@
     --color-bad: var(--bad);
     --color-bad-soft: var(--bad-soft);
     --color-on-solid: var(--on-solid);
+    --shadow-xs: var(--e-1);
+    --shadow-sm: var(--e-1);
+    --shadow-md: var(--e-2);
+    --shadow-lg: var(--e-3);
+    --shadow-xl: var(--e-3);
+    --shadow-2xl: var(--e-3);
 }
 
 @layer base {
@@ -87,8 +133,9 @@
         min-height: 100%;
     }
     :focus-visible {
-        outline: 2px solid var(--brand);
+        outline: 3px solid var(--focus);
         outline-offset: 2px;
+        border-radius: 4px;
     }
     button {
         cursor: pointer;
@@ -108,19 +155,10 @@
         color: var(--ink);
     }
 }
-/* Hide all scroll bars across the site while maintaining full scrollability */
-html,
-body,
-*,
-*::before,
-*::after {
-    scrollbar-width: none !important;
-    -ms-overflow-style: none !important;
-}
-*::-webkit-scrollbar {
-    display: none !important;
-    width: 0 !important;
-    height: 0 !important;
+/* Scrollbars stay available (a11y, desktop); they are just slim and quiet. */
+html {
+    scrollbar-width: thin;
+    scrollbar-color: var(--line) transparent;
 }
 .num {
     font-variant-numeric: tabular-nums;
@@ -139,3 +177,62 @@ body,
         scroll-behavior: auto !important;
     }
 }
+
+/* ---- Accessibility + primitives ---- */
+.skip-link {
+    position: fixed;
+    left: 0.75rem;
+    top: 0.75rem;
+    z-index: 100;
+    transform: translateY(-200%);
+    border-radius: var(--r-pill);
+    background: var(--brand-ink);
+    color: #fff;
+    padding: 0.65rem 1.1rem;
+    font-weight: 700;
+    font-size: 0.875rem;
+}
+.skip-link:focus { transform: none; }
+
+/* Minimum 44px touch targets on touch devices */
+@media (pointer: coarse) {
+    .tap { min-height: var(--tap); min-width: var(--tap); }
+}
+
+/* Native <dialog> modal: bottom sheet on phones, centred card on larger screens */
+dialog.stew-dialog {
+    margin: auto auto 0;
+    width: 100%;
+    max-width: 28rem;
+    max-height: 90dvh;
+    padding: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--r-lg) var(--r-lg) 0 0;
+    background: var(--surface);
+    color: var(--ink);
+    box-shadow: var(--e-3);
+    overscroll-behavior: contain;
+    overflow-y: auto;
+}
+@media (min-width: 640px) {
+    dialog.stew-dialog { margin: auto; border-radius: var(--r-lg); }
+}
+dialog.stew-dialog::backdrop {
+    background: rgb(20 12 4 / 0.6);
+    overflow: hidden;
+    overscroll-behavior: contain;
+}
+@media (prefers-reduced-motion: no-preference) {
+    dialog.stew-dialog[open] { animation: stew-pop var(--dur) var(--ease); }
+    @keyframes stew-pop { from { opacity: 0; transform: translateY(12px); } }
+}
+
+/* Skeleton shimmer (compositor-only, off when motion is reduced) */
+.skeleton { background: var(--sunken); border-radius: var(--r-sm); }
+@media (prefers-reduced-motion: no-preference) {
+    .skeleton { animation: stew-pulse 1.4s ease-in-out infinite; }
+    @keyframes stew-pulse { 50% { opacity: 0.55; } }
+}
+
+/* Long lists: skip rendering offscreen cards */
+.cv-auto { content-visibility: auto; contain-intrinsic-size: auto 18rem; }

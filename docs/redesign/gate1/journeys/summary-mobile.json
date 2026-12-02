@@ -1,0 +1,50 @@
+{
+  "J1.mobile": {
+    "consoleErrors": [],
+    "csp": [],
+    "failed": [
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "GET /api/meals/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "GET /api/meals/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED",
+      "POST /api/analytics/events/ net::ERR_ABORTED"
+    ]
+  },
+  "J4.mobile": {
+    "orderIdShape": "STW-…",
+    "consoleErrors": [
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)",
+      "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+    ],
+    "csp": []
+  },
+  "J8": {
+    "resolvePostsOnDoubleClick": 1
+  },
+  "J9.mobile": {
+    "consoleErrors": []
+  },
+  "J10": {
+    "remainingKeysAfter401": []
+  },
+  "polling.mobile": {
+    "customerOrders25s": {
+      "/api/analytics/events/": 2,
+      "/api/auth/me/": 2,
+      "/api/orders/": 11
+    },
+    "vendorDashboard25s": {
+      "/api/analytics/events/": 2,
+      "/api/auth/me/": 2,
+      "/api/orders/": 6,
+      "/api/payouts/": 6
+    }
+  }
+}

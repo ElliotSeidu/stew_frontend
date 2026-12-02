@@ -180,3 +180,21 @@ export async function restock(role = 'vendor', stock = 60) {
     await api(`/meals/${m.id}/`, { method: 'PATCH', token: v.token, body: { stock } })
   }
 }
+
+/** A brand-new verified customer (per-user daily caps such as paid cancellations then never leak between runs). */
+export async function freshCustomer(tag = 'c') {
+  const email = uniqueEmail(tag)
+  const pw = 'QaPass1234x'
+  const reg = await api('/auth/register/', { method: 'POST', body: { fullName: 'Qa Customer', email, referenceId: String(20000000 + Math.floor(Math.random() * 9999999)), phone: '0241234570', hall: 'Africa Hall', password: pw, accountType: 'customer' } })
+  if (reg.status >= 300) throw new Error('freshCustomer register failed ' + reg.status)
+  const v = await api('/auth/verify-email/', { method: 'POST', body: { email, code: await readOtp(email) } })
+  if (v.status !== 200) throw new Error('freshCustomer verify failed ' + v.status)
+  return { token: v.data.access, user: v.data.user }
+}
+
+/** Put an existing {token,user} session into the page, then go to url. */
+export async function useSession(page, s, url = '/') {
+  await page.goto('/legal/terms')
+  await page.evaluate(([t, u]) => { localStorage.setItem('stew.token', t); localStorage.setItem('stew.me', JSON.stringify(u)) }, [s.token, s.user])
+  if (url) await page.goto(url)
+}

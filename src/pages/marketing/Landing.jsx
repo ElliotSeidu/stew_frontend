@@ -751,7 +751,7 @@ export default function Landing() {
                         <Button
                             to="/app/signup"
                             size="lg"
-                            className="mt-6 bg-on-brand text-white hover:brightness-110"
+                            className="mt-6 bg-brand-ink text-white hover:brightness-110"
                         >
                             Create your account
                         </Button>

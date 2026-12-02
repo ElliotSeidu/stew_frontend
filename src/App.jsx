@@ -166,7 +166,7 @@ function VendorApplyLayout() {
                     <ThemeToggle />
                 </div>
             </header>
-            <main className="mx-auto max-w-4xl px-4 py-8">
+            <main id="main" tabIndex={-1} className="mx-auto max-w-4xl px-4 py-8 outline-none">
                 <Outlet />
             </main>
         </div>
@@ -181,17 +181,57 @@ function StagingBanner() {
         <div
             role="status"
             data-testid="staging-banner"
-            className="w-full border-b border-amber-400 bg-amber-300 px-3 py-2 text-center text-xs font-semibold leading-snug text-amber-950"
+            className="w-full border-b border-warn bg-warn-soft px-3 py-2 text-center text-xs font-bold leading-snug text-warn"
         >
             TEST ENVIRONMENT. No real money. Do not reuse real passwords or enter real personal data.
         </div>
     );
 }
 
+// Page titles per route (screen readers announce the title on navigation).
+const TITLES = [
+    [/^\/app\/login/, "Log in"],
+    [/^\/app\/signup/, "Create account"],
+    [/^\/app\/verify/, "Verify email"],
+    [/^\/app\/forgot/, "Forgot password"],
+    [/^\/app\/reset/, "Reset password"],
+    [/^\/(app\/)?legal/, "Legal"],
+    [/^\/app\/discover/, "Discover food"],
+    [/^\/app\/vendors\//, "Kitchen"],
+    [/^\/app\/cart/, "Your tray"],
+    [/^\/app\/checkout/, "Checkout"],
+    [/^\/app\/orders\/[^/]+\/pay/, "Pay for order"],
+    [/^\/app\/orders\/[^/]+\/review/, "Review order"],
+    [/^\/app\/orders\/[^/]+/, "Order"],
+    [/^\/app\/orders/, "Your orders"],
+    [/^\/app\/favorites/, "Favorites"],
+    [/^\/app\/account/, "Account"],
+    [/^\/app\/support/, "Support"],
+    [/^\/app\/vendor\/apply/, "Open a kitchen"],
+    [/^\/app\/vendor\/menu/, "Menu"],
+    [/^\/app\/vendor\/kitchen/, "Kitchen"],
+    [/^\/app\/vendor\/earnings/, "Earnings"],
+    [/^\/app\/vendor\/settings/, "Kitchen settings"],
+    [/^\/app\/vendor/, "Kitchen orders"],
+    [/^\/app\/admin\/([a-z]+)/, null],
+    [/^\/app\/admin/, "Admin overview"],
+    [/^\/app\/?$/, "Home"],
+    [/^\/$/, "Campus food, sorted"],
+];
+function titleFor(pathname) {
+    for (const [re, t] of TITLES) {
+        const m = pathname.match(re);
+        if (!m) continue;
+        return t === null ? "Admin " + m[1] : t;
+    }
+    return "Page not found";
+}
+
 function RouteTracker() {
     const { pathname } = useLocation();
     useEffect(() => {
         track("page_view");
+        document.title = titleFor(pathname) + " | STEW KNUST";
     }, [pathname]);
     return null;
 }
@@ -200,6 +240,7 @@ export default function App() {
     const { pathname } = useLocation();
     return (
         <>
+            <a className="skip-link" href="#main">Skip to main content</a>
             <StagingBanner />
             <RouteTracker />
             <ChunkErrorBoundary key={pathname}>
