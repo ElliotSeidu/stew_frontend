@@ -1,0 +1,32 @@
+{
+  "discover": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/discover",
+    "role": "customer",
+    "lcpMs": 2732,
+    "cls": 0,
+    "tbtApproxMs": 600,
+    "transferKB": 867,
+    "requests": 17
+  },
+  "orders": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/orders",
+    "role": "customer",
+    "lcpMs": 3396,
+    "cls": 0,
+    "tbtApproxMs": 672,
+    "transferKB": 631,
+    "requests": 13
+  },
+  "vendor-orders": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/vendor",
+    "role": "vendor",
+    "lcpMs": 3464,
+    "cls": 0,
+    "tbtApproxMs": 570,
+    "transferKB": 646,
+    "requests": 14
+  }
+}

@@ -1,0 +1,17 @@
+{
+  "name": "reset",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/reset",
+  "title": "Forgot password | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 10,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2
+  },
+  "failed": []
+}

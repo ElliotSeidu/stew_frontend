@@ -1,0 +1,22 @@
+{
+  "name": "c-favorites",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/favorites",
+  "title": "Favorites | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 19,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/meals/": 1,
+    "GET /api/vendors/": 1,
+    "GET /api/auth/me/": 1
+  },
+  "failed": [
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

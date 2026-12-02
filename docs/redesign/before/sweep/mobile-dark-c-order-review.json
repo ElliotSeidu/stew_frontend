@@ -1,0 +1,21 @@
+{
+  "name": "c-order-review",
+  "project": "mobile",
+  "theme": "dark",
+  "url": "/app/orders/:paid/review",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 22,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1,
+    "GET /api/orders/STW-6928/": 1
+  },
+  "failed": [
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

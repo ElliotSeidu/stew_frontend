@@ -1,0 +1,6 @@
+Shots: 160 ({"desktop":80,"mobile":80}, {"dark":80,"light":80})
+Routes with serious/critical axe violations: 0 shots -> none
+Horizontal overflow: 0 shots -> none
+Console errors: 6 shots -> v-earnings, c-checkout, signup, verify
+CSP violations logged: 0
+Axe rules hit (shots): {}

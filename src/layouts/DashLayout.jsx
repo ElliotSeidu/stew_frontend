@@ -46,7 +46,7 @@ export default function DashLayout({ kind }) {
   return (
     <div className="min-h-dvh bg-canvas">
       {/* Top sticky navigation bar on larger screens, matching CustomerLayout */}
-      <header className="sticky top-0 z-30 border-b border-line/70 bg-canvas/90 backdrop-blur-md">
+      <header className="sticky top-0 z-30 border-b border-line bg-canvas/95 backdrop-blur">
         {isVendor ? (
           /* Vendor Header: Logo & Nav links on the same row on larger screens */
           <div className="mx-auto flex h-16 max-w-6xl items-center gap-3 px-4">
@@ -54,7 +54,7 @@ export default function DashLayout({ kind }) {
               <KitchenLogo vendor={{ name: kitchenName, logo: user?.logo }} size="h-9 w-9" className="rounded-xl" />
               <span className="min-w-0">
                 <span className="block max-w-[140px] truncate text-sm font-extrabold leading-tight sm:max-w-xs">{kitchenName}</span>
-                <span className="block text-[10px] font-semibold text-brand-strong">Kitchen manager</span>
+                <span className="block text-xs font-semibold text-brand-strong">Kitchen manager</span>
               </span>
             </Link>
 
@@ -67,7 +67,7 @@ export default function DashLayout({ kind }) {
                   className={({ isActive }) =>
                     cx(
                       'inline-flex items-center gap-1.5 rounded-full px-3.5 py-2 text-xs font-bold whitespace-nowrap transition-all lg:px-4 lg:text-sm',
-                      isActive ? 'bg-brand text-on-brand shadow-xs' : 'text-ink-2 hover:bg-sunken hover:text-ink'
+                      isActive ? 'bg-brand text-on-brand' : 'text-ink-2 hover:bg-sunken hover:text-ink'
                     )
                   }
                 >
@@ -89,19 +89,19 @@ export default function DashLayout({ kind }) {
         ) : (
           /* Admin Header: Logo row on top, and dedicated navigation bar BELOW the logo on larger screens */
           <div>
-            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-3 sm:px-4">
               <div className="flex shrink-0 items-center gap-2.5">
                 <Link to="/app/admin" aria-label="STEW admin"><Logo /></Link>
-                <Badge tone="brand">Admin Console</Badge>
+                <Badge tone="brand" className="hidden min-[360px]:inline-flex">Admin Console</Badge>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1">
                 <ThemeToggle />
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setAskLogout(true)}
-                  className="text-ink-2"
+                  className="text-ink-2 !px-3 sm:!px-4"
                   title="Log out"
                   aria-label="Log out"
                 >
@@ -122,7 +122,7 @@ export default function DashLayout({ kind }) {
                     className={({ isActive }) =>
                       cx(
                         'inline-flex items-center gap-1.5 rounded-full px-3 py-1.5 text-xs font-bold whitespace-nowrap transition-all lg:px-3.5 lg:text-sm',
-                        isActive ? 'bg-brand text-on-brand shadow-xs' : 'text-ink-2 hover:bg-surface hover:text-ink'
+                        isActive ? 'bg-brand text-on-brand' : 'text-ink-2 hover:bg-surface hover:text-ink'
                       )
                     }
                   >
@@ -137,43 +137,43 @@ export default function DashLayout({ kind }) {
       </header>
 
       {/* Main content with clearance at bottom on mobile */}
-      <main className="mx-auto max-w-6xl px-4 pb-28 pt-5 md:pb-12 md:pt-6">
+      <main id="main" tabIndex={-1} className="outline-none mx-auto max-w-6xl px-4 pb-32 pt-5 md:pb-12 md:pt-6">
         <Outlet />
       </main>
 
-      {/* Floating bottom capsule dock on small screens matching insp.webp (stationary against scrolling) */}
-      <div
-        className="fixed bottom-4 inset-x-0 z-40 flex justify-center px-4 pointer-events-none md:hidden"
-        style={{ transform: 'translateZ(0)', WebkitTransform: 'translateZ(0)' }}
+      {/* Bottom navigation on phones: icon + label, scrolls sideways when there are many tabs */}
+      <nav
+        aria-label="Dashboard mobile navigation"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <nav
-          aria-label="Dashboard mobile navigation"
-          className={cx(
-            'pointer-events-auto flex items-center gap-1 rounded-full border border-line/80 bg-surface/95 px-3 py-2 text-ink shadow-2xl backdrop-blur-xl dark:border-white/10 dark:bg-[#141518]/95 dark:text-white',
-            isVendor ? 'w-full max-w-sm justify-around' : 'w-full max-w-md overflow-x-auto no-scrollbar justify-start px-2'
-          )}
-        >
+        <ul className={cx('mx-auto flex items-stretch', isVendor ? 'max-w-md justify-around' : 'no-scrollbar overflow-x-auto')}>
           {links.map((l) => (
-            <NavLink
-              key={l.to}
-              to={l.to}
-              end={l.end}
-              title={l.label}
-              aria-label={l.label}
-              className={({ isActive }) =>
-                cx(
-                  'relative flex h-11 w-11 shrink-0 items-center justify-center rounded-full transition-all duration-200',
-                  isActive
-                    ? 'bg-brand text-on-brand shadow-md scale-105'
-                    : 'text-ink-3 hover:text-ink hover:bg-sunken dark:text-zinc-400 dark:hover:text-white dark:hover:bg-white/5 active:scale-95'
-                )
-              }
-            >
-              <l.icon className="h-5 w-5" />
-            </NavLink>
+            <li key={l.to} className={isVendor ? 'flex-1' : 'shrink-0'}>
+              <NavLink
+                to={l.to}
+                end={l.end}
+                aria-label={l.label}
+                className={({ isActive }) =>
+                  cx(
+                    'flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-bold transition-colors',
+                    isVendor ? '' : 'min-w-[4.5rem]',
+                    isActive ? 'text-brand-strong' : 'text-ink-3 hover:text-ink'
+                  )
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span className={cx('grid h-7 w-12 place-items-center rounded-full transition-colors', isActive && 'bg-brand-soft')}>
+                      <l.icon className="h-5 w-5" aria-hidden="true" />
+                    </span>
+                    <span>{l.label}</span>
+                  </>
+                )}
+              </NavLink>
+            </li>
           ))}
-        </nav>
-      </div>
+        </ul>
+      </nav>
 
       <ConfirmDialog
         open={askLogout}

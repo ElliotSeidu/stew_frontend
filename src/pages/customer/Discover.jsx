@@ -88,23 +88,26 @@ export default function Discover() {
       {/* Top Search Bar & Header */}
       <div className="space-y-4">
         <div>
-          <h1 className="text-3xl sm:text-4xl font-black tracking-tight text-ink">
-            Discover Food
+          <h1 className="text-2xl font-black tracking-tight text-ink sm:text-3xl">
+            Discover food
           </h1>
-          <p className="mt-1 text-sm font-semibold text-ink-2">
-            Browse homemade meals, stews, and swallows cooking this week on campus.
+          <p className="mt-1 text-sm text-ink-2">
+            Homemade meals from verified student chefs, cooking this week on campus.
           </p>
         </div>
 
         {/* Pill Search Input */}
         <form onSubmit={submit} role="search" className="relative max-w-2xl">
-          <Search className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 text-ink-3" />
+          <Search aria-hidden="true" className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-3" />
           <input
             value={text}
             onChange={(e) => setText(e.target.value)}
+            type="search"
+            enterKeyHint="search"
+            autoComplete="off"
             placeholder="Search soups, stews, swallows, chefs..."
             aria-label="Search dishes"
-            className="w-full rounded-full border border-line/70 bg-surface pl-11 pr-10 h-12 text-sm font-semibold text-ink placeholder:text-ink-3 shadow-xs transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30"
+            className="h-12 w-full rounded-full border border-line bg-surface pl-11 pr-12 text-base text-ink placeholder:text-ink-3 transition focus:border-brand focus:outline-none focus:ring-2 focus:ring-brand/30 sm:text-sm [&::-webkit-search-cancel-button]:hidden"
           />
           {text && (
             <button
@@ -114,30 +117,31 @@ export default function Discover() {
                 setText('')
                 setParam('q', '')
               }}
-              className="absolute right-3 top-1/2 -translate-y-1/2 grid h-7 w-7 place-items-center rounded-full bg-sunken text-ink transition hover:bg-line active:scale-95"
+              className="absolute right-1 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink-2 hover:text-ink"
             >
-              <X className="h-3.5 w-3.5" />
+              <X aria-hidden="true" className="h-4 w-4" />
             </button>
           )}
         </form>
 
         {/* Category Pills matching Screen 2 with React Icons */}
-        <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-2 no-scrollbar">
+        <div role="group" aria-label="Food categories" className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 no-scrollbar">
           {CATEGORY_MAP.map((c) => {
             const Icon = c.icon
             const active = cat === c.id
             return (
               <button
                 key={c.label}
-                type="button"
+type="button"
+                aria-pressed={active}
                 onClick={() => setParam('cat', active && c.id !== '' ? '' : c.id)}
-                className={`shrink-0 inline-flex items-center gap-2 rounded-full px-4 py-2.5 text-xs font-bold transition-all shadow-xs ${
+                className={`inline-flex min-h-11 shrink-0 items-center gap-2 rounded-full border px-4 text-sm font-semibold transition-colors ${
                   active
-                    ? 'border border-brand bg-brand text-on-brand shadow-sm scale-105'
-                    : 'border border-line/70 bg-surface text-ink-2 hover:bg-sunken hover:text-ink active:scale-95'
+                    ? 'border-brand bg-brand text-on-brand'
+                    : 'border-line bg-surface text-ink-2 hover:bg-sunken hover:text-ink'
                 }`}
               >
-                {Icon && <Icon className="h-4 w-4 shrink-0" />}
+                {Icon && <Icon aria-hidden="true" className="h-4 w-4 shrink-0" />}
                 <span>{c.label}</span>
               </button>
             )
@@ -149,7 +153,7 @@ export default function Discover() {
       <div className="grid gap-6 lg:grid-cols-[260px_1fr]">
         {/* Filters Sidebar — hidden on mobile unless toggled */}
         <aside className={showFilters ? 'block' : 'hidden lg:block'}>
-          <Card className="rounded-3xl border border-line/70 bg-surface p-5 shadow-xs space-y-4">
+          <Card className="space-y-4">
             <div className="flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-black text-ink">
                 <SlidersHorizontal className="h-4 w-4 text-brand-strong" />
@@ -158,16 +162,16 @@ export default function Discover() {
               <button
                 type="button"
                 onClick={reset}
-                className="text-xs font-extrabold text-brand-strong hover:underline"
+                className="min-h-11 px-2 text-sm font-bold text-brand-strong hover:underline"
               >
                 Reset all
               </button>
             </div>
 
-            <label className="flex items-center gap-2.5 text-xs font-bold text-ink cursor-pointer">
+            <label className="flex min-h-11 cursor-pointer items-center gap-3 text-sm font-semibold text-ink">
               <input
                 type="checkbox"
-                className="h-4 w-4 rounded accent-brand"
+                className="h-5 w-5 rounded accent-brand"
                 checked={now}
                 onChange={(e) => setNow(e.target.checked)}
               />
@@ -189,19 +193,19 @@ export default function Discover() {
                 step="2"
                 value={max || priceCeiling}
                 onChange={(e) => setMax(+e.target.value)}
-                className="w-full accent-brand cursor-pointer"
+                className="h-11 w-full cursor-pointer accent-brand"
                 aria-label="Maximum price"
               />
             </div>
 
             {/* Campus Hall Filter */}
             <div className="space-y-1.5 border-t border-line/70 pt-3">
-              <label className="block text-xs font-bold text-ink-2">
-                Operating Hall
+              <label className="block text-sm font-semibold text-ink-2">
+                Operating hall
                 <Select
                   value={hall}
                   onChange={(e) => setHall(e.target.value)}
-                  className="mt-1 !h-10 text-xs font-semibold"
+                  className="mt-1 text-sm font-semibold"
                 >
                   <option value="">All Halls</option>
                   {CAMPUS.halls.map((h) => (
@@ -218,7 +222,7 @@ export default function Discover() {
         {/* Results Section */}
         <section className="space-y-4">
           <div className="flex flex-wrap items-center justify-between gap-3">
-            <p className="text-xs sm:text-sm font-bold text-ink-2" aria-live="polite">
+            <p className="text-sm font-semibold text-ink-2" role="status" aria-live="polite">
               {meals.loading && !meals.data
                 ? 'Searching dishes…'
                 : `${results.length} dish${results.length === 1 ? '' : 'es'} available`}
@@ -228,10 +232,11 @@ export default function Discover() {
               <button
                 type="button"
                 onClick={() => setShowFilters(!showFilters)}
-                className={`lg:hidden inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-bold transition ${
+                aria-expanded={showFilters}
+                className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors lg:hidden ${
                   showFilters || now || max || hall
                     ? 'border-brand bg-brand text-on-brand'
-                    : 'border-line/70 bg-surface text-ink-2 hover:bg-sunken'
+                    : 'border-line bg-surface text-ink-2 hover:bg-sunken'
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
@@ -242,7 +247,7 @@ export default function Discover() {
               <Select
                 value={sort}
                 onChange={(e) => setSort(e.target.value)}
-                className="!h-9 !w-auto text-xs font-bold !rounded-full pl-3.5 pr-8"
+                className="!h-11 !w-auto !rounded-full pl-4 pr-9 text-sm font-semibold"
                 aria-label="Sort dishes"
               >
                 <option value="relevance">Relevance</option>
@@ -256,14 +261,14 @@ export default function Discover() {
           {meals.error ? (
             <ErrorState message="Could not fetch meals." onRetry={meals.retry} />
           ) : meals.loading && !meals.data ? (
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {[...Array(6)].map((_, i) => (
                 <MealCardSkeleton key={i} />
               ))}
             </div>
           ) : results.length ? (
             <>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">
               {results.map((m) => (
                 <MealCard
                   key={m.id}

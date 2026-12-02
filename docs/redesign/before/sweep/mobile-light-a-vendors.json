@@ -1,0 +1,28 @@
+{
+  "name": "a-vendors",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/admin/vendors",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 1,
+  "axe": [
+    {
+      "id": "color-contrast",
+      "impact": "serious",
+      "nodes": 11
+    }
+  ],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 21,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1,
+    "GET /api/admin/vendors/": 1
+  },
+  "failed": [
+    "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

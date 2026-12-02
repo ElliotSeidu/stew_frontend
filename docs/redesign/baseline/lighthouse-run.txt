@@ -1,0 +1,15 @@
+landing {"tool":"lighthouse 13.6.0 mobile","url":"/","role":"anonymous","performance":54,"accessibility":95,"bestPractices":0,"seo":92,"fcpMs":1037,"lcpMs":5755,"tbtMs":1309,"cls":0.001,"transferKB":1006,"failedA11y":["aria-hidden-focus"]}
+login {"tool":"lighthouse 13.6.0 mobile","url":"/app/login","role":"anonymous","performance":80,"accessibility":100,"bestPractices":100,"seo":91,"fcpMs":1399,"lcpMs":1399,"tbtMs":830,"cls":0.001,"transferKB":199,"failedA11y":[]}
+signup {"tool":"lighthouse 13.6.0 mobile","url":"/app/signup","role":"anonymous","performance":82,"accessibility":100,"bestPractices":96,"seo":91,"fcpMs":1478,"lcpMs":1478,"tbtMs":710,"cls":0,"transferKB":611,"failedA11y":[]}
+(node:16768) [DEP0190] DeprecationWarning: Passing args to a child process with shell option true can lead to security vulnerabilities, as the arguments are not escaped, only concatenated.
+(Use `node --trace-deprecation ...` to show where the warning was created)
+file:///C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e/lib.js:35
+  if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+                              ^
+
+Error: API login failed for customer: 400
+    at apiLogin (file:///C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e/lib.js:35:31)
+    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at async file:///C:/Users/ellio/Desktop/fullstack/stew_fullstack/stew/e2e/lighthouse.mjs:50:27
+
+Node.js v26.14.0

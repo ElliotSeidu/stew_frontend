@@ -264,7 +264,7 @@ export default function Landing() {
         <div>
             <style>{`@keyframes stew-hero-bar{from{width:0}to{width:100%}}`}</style>
             <SiteHeader />
-            <main>
+            <main id="main" tabIndex={-1} className="outline-none">
                 {/* HERO — AUTO-SWIPING CAROUSEL */}
                 <div className="mx-auto max-w-6xl px-4 py-6 md:py-10">
                     <div
@@ -289,6 +289,7 @@ export default function Landing() {
                                     <div
                                         key={i}
                                         aria-hidden={i !== heroIndex}
+                                        inert={i !== heroIndex}
                                         className="relative h-full w-full shrink-0"
                                     >
                                         {/* Photo */}
@@ -745,13 +746,13 @@ export default function Landing() {
                         <h2 className="text-3xl font-extrabold tracking-tight md:text-4xl">
                             Hungry? See what's cooking.
                         </h2>
-                        <p className="mx-auto mt-3 max-w-md opacity-80">
+                        <p className="mx-auto mt-3 max-w-md text-on-brand">
                             Sign up with your KNUST email in under a minute.
                         </p>
                         <Button
                             to="/app/signup"
                             size="lg"
-                            className="mt-6 bg-on-brand text-white hover:brightness-110"
+                            className="mt-6 bg-brand-ink text-white hover:brightness-110"
                         >
                             Create your account
                         </Button>

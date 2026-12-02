@@ -1,0 +1,333 @@
+npm notice run stew@0.0.0 npx
+npm notice run playwright test e2e/screens.spec.js --project=mobile --project=desktop
+
+Running 164 tests using 1 worker
+
+  ok   1 [mobile] › e2e\screens.spec.js:72:5 › sweep light landing (8.9s)
+  ok   2 [mobile] › e2e\screens.spec.js:72:5 › sweep light legal-terms (5.5s)
+  ok   3 [mobile] › e2e\screens.spec.js:72:5 › sweep light legal-privacy (4.4s)
+  ok   4 [mobile] › e2e\screens.spec.js:72:5 › sweep light legal-refunds (3.6s)
+  ok   5 [mobile] › e2e\screens.spec.js:72:5 › sweep light login (3.5s)
+  ok   6 [mobile] › e2e\screens.spec.js:72:5 › sweep light signup (4.4s)
+  ok   7 [mobile] › e2e\screens.spec.js:72:5 › sweep light verify (3.7s)
+  ok   8 [mobile] › e2e\screens.spec.js:72:5 › sweep light forgot (3.8s)
+  ok   9 [mobile] › e2e\screens.spec.js:72:5 › sweep light reset (3.3s)
+  ok  10 [mobile] › e2e\screens.spec.js:72:5 › sweep light not-found (3.1s)
+  ok  11 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-home (7.0s)
+  ok  12 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-discover (7.1s)
+  ok  13 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-vendor (5.3s)
+  ok  14 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-cart (5.3s)
+  ok  15 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-checkout (6.3s)
+  ok  16 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-orders (5.9s)
+  ok  17 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-order-paid (6.0s)
+  ok  18 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-order-awaiting (5.7s)
+  ok  19 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-order-review (5.3s)
+  x   20 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-favorites (538ms)
+  ok  21 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-account (7.4s)
+  ok  22 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-support (5.3s)
+  ok  23 [mobile] › e2e\screens.spec.js:72:5 › sweep light c-support-new (7.1s)
+  ok  24 [mobile] › e2e\screens.spec.js:72:5 › sweep light v-dashboard (6.4s)
+  ok  25 [mobile] › e2e\screens.spec.js:72:5 › sweep light v-menu (6.3s)
+  ok  26 [mobile] › e2e\screens.spec.js:72:5 › sweep light v-kitchen (5.4s)
+  ok  27 [mobile] › e2e\screens.spec.js:72:5 › sweep light v-earnings (5.9s)
+  ok  28 [mobile] › e2e\screens.spec.js:72:5 › sweep light v-settings (4.9s)
+  ok  29 [mobile] › e2e\screens.spec.js:72:5 › sweep light both-account (6.5s)
+  ok  30 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-overview (5.8s)
+  ok  31 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-vendors (5.7s)
+  ok  32 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-orders (7.9s)
+  ok  33 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-disputes (5.4s)
+  ok  34 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-moderation (6.1s)
+  ok  35 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-compliance (4.3s)
+  ok  36 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-payouts (5.8s)
+  ok  37 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-audit (8.7s)
+  ok  38 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-conversations (5.5s)
+  ok  39 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-security (5.7s)
+  x   40 [mobile] › e2e\screens.spec.js:72:5 › sweep light a-users (591ms)
+  ok  41 [mobile] › e2e\screens.spec.js:72:5 › sweep dark landing (7.0s)
+  ok  42 [mobile] › e2e\screens.spec.js:72:5 › sweep dark legal-terms (4.3s)
+  ok  43 [mobile] › e2e\screens.spec.js:72:5 › sweep dark legal-privacy (3.6s)
+  ok  44 [mobile] › e2e\screens.spec.js:72:5 › sweep dark legal-refunds (3.8s)
+  ok  45 [mobile] › e2e\screens.spec.js:72:5 › sweep dark login (3.5s)
+  ok  46 [mobile] › e2e\screens.spec.js:72:5 › sweep dark signup (3.8s)
+  ok  47 [mobile] › e2e\screens.spec.js:72:5 › sweep dark verify (4.2s)
+  ok  48 [mobile] › e2e\screens.spec.js:72:5 › sweep dark forgot (3.3s)
+  ok  49 [mobile] › e2e\screens.spec.js:72:5 › sweep dark reset (3.4s)
+  ok  50 [mobile] › e2e\screens.spec.js:72:5 › sweep dark not-found (4.0s)
+  ok  51 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-home (7.3s)
+  ok  52 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-discover (8.9s)
+  ok  53 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-vendor (7.1s)
+  ok  54 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-cart (5.5s)
+  ok  55 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-checkout (5.9s)
+  ok  56 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-orders (6.4s)
+  ok  57 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-order-paid (5.4s)
+  ok  58 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-order-awaiting (6.0s)
+  ok  59 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-order-review (4.4s)
+  x   60 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-favorites (544ms)
+  ok  61 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-account (5.6s)
+  ok  62 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-support (7.9s)
+  ok  63 [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-support-new (10.7s)
+  ok  64 [mobile] › e2e\screens.spec.js:72:5 › sweep dark v-dashboard (7.5s)
+  ok  65 [mobile] › e2e\screens.spec.js:72:5 › sweep dark v-menu (9.6s)
+  ok  66 [mobile] › e2e\screens.spec.js:72:5 › sweep dark v-kitchen (6.7s)
+  ok  67 [mobile] › e2e\screens.spec.js:72:5 › sweep dark v-earnings (6.5s)
+  ok  68 [mobile] › e2e\screens.spec.js:72:5 › sweep dark v-settings (8.7s)
+  ok  69 [mobile] › e2e\screens.spec.js:72:5 › sweep dark both-account (7.0s)
+  ok  70 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-overview (7.3s)
+  ok  71 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-vendors (10.0s)
+  ok  72 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-orders (9.8s)
+  ok  73 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-disputes (7.7s)
+  ok  74 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-moderation (7.6s)
+  ok  75 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-compliance (6.4s)
+  ok  76 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-payouts (10.1s)
+  ok  77 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-audit (12.0s)
+  ok  78 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-conversations (6.3s)
+  ok  79 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-security (12.2s)
+  x   80 [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-users (882ms)
+  ok  81 [mobile] › e2e\screens.spec.js:98:1 › error state: API blocked (10.4s)
+  ok  82 [mobile] › e2e\screens.spec.js:110:1 › loading skeleton: slow API (4.9s)
+  ok  83 [desktop] › e2e\screens.spec.js:72:5 › sweep light landing (11.1s)
+  ok  84 [desktop] › e2e\screens.spec.js:72:5 › sweep light legal-terms (5.5s)
+  ok  85 [desktop] › e2e\screens.spec.js:72:5 › sweep light legal-privacy (5.4s)
+  ok  86 [desktop] › e2e\screens.spec.js:72:5 › sweep light legal-refunds (5.8s)
+  ok  87 [desktop] › e2e\screens.spec.js:72:5 › sweep light login (4.9s)
+  ok  88 [desktop] › e2e\screens.spec.js:72:5 › sweep light signup (10.5s)
+  ok  89 [desktop] › e2e\screens.spec.js:72:5 › sweep light verify (14.1s)
+  ok  90 [desktop] › e2e\screens.spec.js:72:5 › sweep light forgot (7.2s)
+  ok  91 [desktop] › e2e\screens.spec.js:72:5 › sweep light reset (7.4s)
+  ok  92 [desktop] › e2e\screens.spec.js:72:5 › sweep light not-found (7.2s)
+  ok  93 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-home (16.7s)
+  ok  94 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-discover (15.3s)
+  ok  95 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-vendor (13.3s)
+  ok  96 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-cart (10.3s)
+  ok  97 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-checkout (11.5s)
+  ok  98 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-orders (12.8s)
+  ok  99 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-order-paid (10.4s)
+  ok 100 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-order-awaiting (11.8s)
+  ok 101 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-order-review (9.0s)
+  x  102 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-favorites (607ms)
+  ok 103 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-account (9.7s)
+  ok 104 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-support (8.9s)
+  ok 105 [desktop] › e2e\screens.spec.js:72:5 › sweep light c-support-new (7.1s)
+  ok 106 [desktop] › e2e\screens.spec.js:72:5 › sweep light v-dashboard (23.1s)
+  ok 107 [desktop] › e2e\screens.spec.js:72:5 › sweep light v-menu (10.3s)
+  ok 108 [desktop] › e2e\screens.spec.js:72:5 › sweep light v-kitchen (5.6s)
+  ok 109 [desktop] › e2e\screens.spec.js:72:5 › sweep light v-earnings (5.8s)
+  ok 110 [desktop] › e2e\screens.spec.js:72:5 › sweep light v-settings (5.0s)
+  ok 111 [desktop] › e2e\screens.spec.js:72:5 › sweep light both-account (5.9s)
+  ok 112 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-overview (5.1s)
+  ok 113 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-vendors (5.8s)
+  ok 114 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-orders (8.9s)
+  ok 115 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-disputes (4.4s)
+  ok 116 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-moderation (7.3s)
+  ok 117 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-compliance (9.8s)
+  ok 118 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-payouts (8.1s)
+  ok 119 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-audit (12.1s)
+  ok 120 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-conversations (6.7s)
+  ok 121 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-security (16.5s)
+  x  122 [desktop] › e2e\screens.spec.js:72:5 › sweep light a-users (1.0s)
+  ok 123 [desktop] › e2e\screens.spec.js:72:5 › sweep dark landing (10.9s)
+  ok 124 [desktop] › e2e\screens.spec.js:72:5 › sweep dark legal-terms (7.4s)
+  ok 125 [desktop] › e2e\screens.spec.js:72:5 › sweep dark legal-privacy (5.8s)
+  ok 126 [desktop] › e2e\screens.spec.js:72:5 › sweep dark legal-refunds (5.4s)
+  ok 127 [desktop] › e2e\screens.spec.js:72:5 › sweep dark login (4.7s)
+  ok 128 [desktop] › e2e\screens.spec.js:72:5 › sweep dark signup (6.9s)
+  ok 129 [desktop] › e2e\screens.spec.js:72:5 › sweep dark verify (9.6s)
+  ok 130 [desktop] › e2e\screens.spec.js:72:5 › sweep dark forgot (6.5s)
+  ok 131 [desktop] › e2e\screens.spec.js:72:5 › sweep dark reset (6.3s)
+  ok 132 [desktop] › e2e\screens.spec.js:72:5 › sweep dark not-found (4.9s)
+  ok 133 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-home (8.1s)
+  ok 134 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-discover (7.5s)
+  ok 135 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-vendor (5.4s)
+  ok 136 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-cart (7.4s)
+  ok 137 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-checkout (5.0s)
+  ok 138 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-orders (5.7s)
+  ok 139 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-order-paid (9.0s)
+  ok 140 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-order-awaiting (9.3s)
+  ok 141 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-order-review (6.0s)
+  x  142 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-favorites (816ms)
+  ok 143 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-account (5.8s)
+  ok 144 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-support (4.4s)
+  ok 145 [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-support-new (4.0s)
+  ok 146 [desktop] › e2e\screens.spec.js:72:5 › sweep dark v-dashboard (5.3s)
+  ok 147 [desktop] › e2e\screens.spec.js:72:5 › sweep dark v-menu (4.2s)
+  ok 148 [desktop] › e2e\screens.spec.js:72:5 › sweep dark v-kitchen (3.8s)
+  ok 149 [desktop] › e2e\screens.spec.js:72:5 › sweep dark v-earnings (4.4s)
+  ok 150 [desktop] › e2e\screens.spec.js:72:5 › sweep dark v-settings (5.2s)
+  ok 151 [desktop] › e2e\screens.spec.js:72:5 › sweep dark both-account (4.6s)
+  ok 152 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-overview (4.9s)
+  ok 153 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-vendors (4.6s)
+  ok 154 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-orders (7.2s)
+  ok 155 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-disputes (5.4s)
+  ok 156 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-moderation (5.1s)
+  ok 157 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-compliance (4.8s)
+  ok 158 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-payouts (3.9s)
+  ok 159 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-audit (5.6s)
+  ok 160 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-conversations (3.9s)
+  ok 161 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-security (3.9s)
+  x  162 [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-users (296ms)
+  ok 163 [desktop] › e2e\screens.spec.js:98:1 › error state: API blocked (8.2s)
+  ok 164 [desktop] › e2e\screens.spec.js:110:1 › loading skeleton: slow API (2.9s)
+
+
+  1) [mobile] › e2e\screens.spec.js:72:5 › sweep light c-favorites ─────────────────────────────────
+
+    Error: API login failed for customer: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   const r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+         |                               ^
+      35 |   return { token: r.data.access, user: r.data.user }
+      36 | }
+      37 |
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-light-c-favorites-mobile\error-context.md
+
+  2) [mobile] › e2e\screens.spec.js:72:5 › sweep light a-users ─────────────────────────────────────
+
+    Error: API login failed for admin: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   const r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+         |                               ^
+      35 |   return { token: r.data.access, user: r.data.user }
+      36 | }
+      37 |
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-light-a-users-mobile\error-context.md
+
+  3) [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-favorites ──────────────────────────────────
+
+    Error: API login failed for customer: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   const r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+         |                               ^
+      35 |   return { token: r.data.access, user: r.data.user }
+      36 | }
+      37 |
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-dark-c-favorites-mobile\error-context.md
+
+  4) [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-users ──────────────────────────────────────
+
+    Error: API login failed for admin: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   const r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+         |                               ^
+      35 |   return { token: r.data.access, user: r.data.user }
+      36 | }
+      37 |
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-dark-a-users-mobile\error-context.md
+
+  5) [desktop] › e2e\screens.spec.js:72:5 › sweep light c-favorites ────────────────────────────────
+
+    Error: API login failed for customer: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   let r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status === 429) { clearRateLimits(); r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } }) }
+         |                               ^
+      35 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+      36 |   return { token: r.data.access, user: r.data.user }
+      37 | }
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-light-c-favorites-desktop\error-context.md
+
+  6) [desktop] › e2e\screens.spec.js:72:5 › sweep light a-users ────────────────────────────────────
+
+    Error: API login failed for admin: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   let r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status === 429) { clearRateLimits(); r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } }) }
+         |                               ^
+      35 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+      36 |   return { token: r.data.access, user: r.data.user }
+      37 | }
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-light-a-users-desktop\error-context.md
+
+  7) [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-favorites ─────────────────────────────────
+
+    Error: API login failed for customer: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   let r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status === 429) { clearRateLimits(); r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } }) }
+         |                               ^
+      35 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+      36 |   return { token: r.data.access, user: r.data.user }
+      37 | }
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-dark-c-favorites-desktop\error-context.md
+
+  8) [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-users ─────────────────────────────────────
+
+    Error: API login failed for admin: 429
+
+       at lib.js:34
+
+      32 |   const a = ACCOUNTS[role]
+      33 |   let r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } })
+    > 34 |   if (r.status === 429) { clearRateLimits(); r = await api('/auth/login/', { method: 'POST', body: { email: a.email, password: a.pw } }) }
+         |                               ^
+      35 |   if (r.status !== 200) throw new Error(`API login failed for ${role}: ${r.status}`)
+      36 |   return { token: r.data.access, user: r.data.user }
+      37 | }
+        at apiLogin (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:34:31)
+        at loginAs (C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\lib.js:78:27)
+        at C:\Users\ellio\Desktop\fullstack\stew_fullstack\stew\e2e\screens.spec.js:79:17
+
+    Error Context: test-results\artifacts\screens-sweep-dark-a-users-desktop\error-context.md
+
+  8 failed
+    [mobile] › e2e\screens.spec.js:72:5 › sweep light c-favorites ──────────────────────────────────
+    [mobile] › e2e\screens.spec.js:72:5 › sweep light a-users ──────────────────────────────────────
+    [mobile] › e2e\screens.spec.js:72:5 › sweep dark c-favorites ───────────────────────────────────
+    [mobile] › e2e\screens.spec.js:72:5 › sweep dark a-users ───────────────────────────────────────
+    [desktop] › e2e\screens.spec.js:72:5 › sweep light c-favorites ─────────────────────────────────
+    [desktop] › e2e\screens.spec.js:72:5 › sweep light a-users ─────────────────────────────────────
+    [desktop] › e2e\screens.spec.js:72:5 › sweep dark c-favorites ──────────────────────────────────
+    [desktop] › e2e\screens.spec.js:72:5 › sweep dark a-users ──────────────────────────────────────
+  156 passed (19.4m)

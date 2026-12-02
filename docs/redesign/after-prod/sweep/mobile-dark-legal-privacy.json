@@ -1,0 +1,17 @@
+{
+  "name": "legal-privacy",
+  "project": "mobile",
+  "theme": "dark",
+  "url": "/legal/privacy",
+  "title": "Legal | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 8,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1
+  },
+  "failed": []
+}

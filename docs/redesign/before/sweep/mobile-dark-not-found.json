@@ -1,0 +1,17 @@
+{
+  "name": "not-found",
+  "project": "mobile",
+  "theme": "dark",
+  "url": "/this-page-does-not-exist",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 9,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1
+  },
+  "failed": []
+}

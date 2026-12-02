@@ -1,4 +1,4 @@
-import { forwardRef, useEffect, useRef, useState } from "react";
+import { Children, cloneElement, forwardRef, isValidElement, useEffect, useId, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import {
     Check,
@@ -53,16 +53,19 @@ export function Logo({ className = "", word = true }) {
 
 const V = {
     primary:
-        "bg-brand text-on-brand hover:brightness-95 active:brightness-90 shadow-sm hover:shadow",
+        "bg-brand text-on-brand hover:brightness-110 active:brightness-95 shadow-sm",
+    accent:
+        "bg-accent text-on-accent hover:brightness-110 active:brightness-95 shadow-sm",
     soft: "bg-brand-soft text-brand-strong hover:brightness-95",
     outline: "border border-line bg-surface text-ink hover:bg-sunken shadow-sm",
+    secondary: "border border-line bg-surface text-ink hover:bg-sunken shadow-sm",
     danger: "bg-bad text-on-solid hover:brightness-95 shadow-sm",
     ghost: "text-ink-2 hover:bg-sunken",
 };
 
 const S = {
     md: "h-11 px-5 text-sm",
-    sm: "h-9 px-3.5 text-xs",
+    sm: "h-9 px-3.5 text-xs pointer-coarse:h-11 pointer-coarse:px-4",
     lg: "h-13 px-7 text-base",
 };
 
@@ -108,37 +111,68 @@ export function Button({
     );
 }
 
+const isControl = (c) =>
+    isValidElement(c) &&
+    (c.type === Input || c.type === Select || c.type === Textarea ||
+        c.type === "input" || c.type === "select" || c.type === "textarea");
+
 export function Field({ label, error, hint, children }) {
+    const uid = useId();
     const errorText =
         typeof error === "string"
             ? error
             : error?.message || (error ? "Please enter a valid value" : "");
+    const only = Children.count(children) === 1 ? Children.only(children) : null;
+    const labelled = isControl(only) && !only.props.id;
+    const describedBy =
+        [hint && !error ? uid + "-hint" : null, errorText ? uid + "-err" : null]
+            .filter(Boolean)
+            .join(" ") || undefined;
+    const hintEl = hint && !error && (
+        <span id={uid + "-hint"} className="mt-1.5 block text-xs text-ink-3">
+            {hint}
+        </span>
+    );
+    const errEl = errorText && (
+        <span
+            id={uid + "-err"}
+            role="alert"
+            className="mt-1.5 block text-xs font-semibold text-bad"
+        >
+            {errorText}
+        </span>
+    );
+    if (labelled) {
+        // Label, control, hint and error are siblings, so the accessible name is just the label.
+        // Hint and error are exposed through aria-describedby and the alert live region.
+        return (
+            <div className="block">
+                <label htmlFor={uid} className="mb-1.5 block text-sm font-semibold text-ink-2">
+                    {label}
+                </label>
+                {cloneElement(only, { id: uid, "aria-describedby": describedBy })}
+                {hintEl}
+                {errEl}
+            </div>
+        );
+    }
     return (
         <label className="block">
-            <span className="mb-1.5 block text-xs font-semibold text-ink-2">
+            <span className="mb-1.5 block text-sm font-semibold text-ink-2">
                 {label}
             </span>
             {children}
-            {hint && !error && (
-                <span className="mt-1 block text-xs text-ink-3">{hint}</span>
-            )}
-            {errorText && (
-                <span
-                    role="alert"
-                    className="mt-1 block text-xs font-medium text-bad"
-                >
-                    {errorText}
-                </span>
-            )}
+            {hintEl}
+            {errEl}
         </label>
     );
 }
 
 const base =
-    "w-full rounded-2xl border bg-surface px-4 text-sm text-ink placeholder:text-ink-3 transition focus:outline-none focus:ring-2 focus:ring-brand/30";
+    "w-full rounded-xl border bg-surface px-4 text-base sm:text-sm text-ink placeholder:text-ink-3 transition focus:outline-none focus:ring-2 focus:ring-brand/30";
 
 const st = (e) =>
-    e ? "border-bad focus:border-bad" : "border-line/70 focus:border-brand";
+    e ? "border-bad focus:border-bad" : "border-line focus:border-brand";
 
 export const Input = forwardRef(
     ({ invalid, className = "", type, onKeyDown, onInput, ...p }, ref) => {
@@ -163,9 +197,9 @@ export const Input = forwardRef(
                     />
                     <button
                         type="button"
-                        tabIndex={-1}
+                        aria-pressed={showPassword}
                         onClick={() => setShowPassword((v) => !v)}
-                        className="absolute right-3 top-1/2 -translate-y-1/2 p-1 text-ink-3 hover:text-ink focus:outline-none"
+                        className="absolute right-0 top-1/2 grid h-11 w-11 -translate-y-1/2 place-items-center rounded-full text-ink-3 hover:text-ink"
                         aria-label={
                             showPassword ? "Hide password" : "Show password"
                         }
@@ -231,7 +265,7 @@ export const Select = forwardRef(
                     className={cx(
                         base,
                         st(invalid),
-                        "h-11 pr-10 appearance-none cursor-pointer bg-surface text-ink font-semibold dark:bg-[#141518] dark:text-white",
+                        "h-11 pr-10 appearance-none cursor-pointer bg-surface text-ink font-semibold",
                         className
                     )}
                     {...p}
@@ -251,7 +285,7 @@ export const Textarea = forwardRef(({ invalid, className = "", ...p }, ref) => (
         className={cx(
             base,
             st(invalid),
-            "min-h-24 rounded-2xl py-3",
+            "min-h-24 rounded-xl py-3",
             className
         )}
         {...p}
@@ -269,7 +303,7 @@ const BT = {
 export const Badge = ({ tone = "mute", className = "", children }) => (
     <span
         className={cx(
-            "inline-flex items-center gap-1 rounded-full px-3 py-1 text-[11px] font-bold shadow-xs",
+            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-xs font-bold",
             BT[tone],
             className
         )}
@@ -288,7 +322,7 @@ export const Verified = () => (
 export const Card = ({ className = "", ...p }) => (
     <div
         className={cx(
-            "rounded-3xl border border-line/70 bg-surface p-5 shadow-sm transition-shadow",
+            "rounded-2xl border border-line bg-surface p-4 shadow-xs sm:p-5",
             className
         )}
         {...p}
@@ -296,7 +330,7 @@ export const Card = ({ className = "", ...p }) => (
 );
 
 export const Skeleton = ({ className = "" }) => (
-    <div className={cx("animate-pulse rounded-2xl bg-sunken", className)} />
+    <div aria-hidden="true" className={cx("skeleton rounded-xl", className)} />
 );
 
 export const Price = ({ v, className = "" }) => (
@@ -310,10 +344,10 @@ export const Chip = ({ active, className = "", ...p }) => (
         type="button"
         aria-pressed={!!active}
         className={cx(
-            "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-xs font-bold transition shadow-xs",
+            "shrink-0 whitespace-nowrap rounded-full border px-4 py-2 text-sm font-semibold transition min-h-10 pointer-coarse:min-h-11",
             active
                 ? "border-brand bg-brand text-on-brand shadow-sm"
-                : "border-line/70 bg-surface text-ink-2 hover:bg-sunken",
+                : "border-line bg-surface text-ink-2 hover:bg-sunken",
             className
         )}
         {...p}
@@ -322,7 +356,7 @@ export const Chip = ({ active, className = "", ...p }) => (
 
 export function EmptyState({ icon: Icon = SearchX, title, text, action }) {
     return (
-        <div className="grid place-items-center rounded-2xl border border-dashed border-line px-6 py-12 text-center">
+        <div className="grid place-items-center rounded-2xl border border-dashed border-line bg-surface px-6 py-12 text-center">
             <span className="mb-3 grid h-14 w-14 place-items-center rounded-full bg-brand-soft text-brand-strong">
                 <Icon className="h-6 w-6" />
             </span>
@@ -335,8 +369,8 @@ export function EmptyState({ icon: Icon = SearchX, title, text, action }) {
 
 export function ErrorState({ message = "Something went wrong.", onRetry }) {
     return (
-        <div className="grid place-items-center rounded-2xl border border-line bg-bad-soft px-6 py-10 text-center">
-            <TriangleAlert className="mb-2 h-8 w-8 text-bad" />
+        <div role="alert" className="grid place-items-center rounded-2xl border border-line bg-bad-soft px-6 py-10 text-center">
+            <TriangleAlert aria-hidden="true" className="mb-2 h-8 w-8 text-bad" />
             <p className="font-bold text-bad">{message}</p>
             <p className="mt-1 text-sm text-ink-2">
                 Check your connection and try again.
@@ -470,7 +504,7 @@ export function Qty({
             <button
                 type="button"
                 aria-label="Decrease quantity"
-                className="grid h-8 w-8 place-items-center rounded-full bg-surface text-ink shadow-xs transition hover:bg-line active:scale-95 disabled:opacity-40"
+                className="grid h-9 w-9 place-items-center rounded-full bg-surface text-ink shadow-xs transition hover:bg-line active:scale-95 disabled:opacity-40 pointer-coarse:h-11 pointer-coarse:w-11"
                 disabled={value <= min}
                 onClick={() => onChange(value - 1)}
             >
@@ -485,7 +519,7 @@ export function Qty({
             <button
                 type="button"
                 aria-label="Increase quantity"
-                className="grid h-8 w-8 place-items-center rounded-full bg-ink text-surface dark:bg-brand dark:text-on-brand shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-40"
+                className="grid h-9 w-9 place-items-center rounded-full bg-brand text-on-brand shadow-xs transition hover:opacity-90 active:scale-95 disabled:opacity-40 pointer-coarse:h-11 pointer-coarse:w-11"
                 disabled={value >= max}
                 onClick={() => onChange(value + 1)}
             >
@@ -506,7 +540,7 @@ export function Switch({ checked, onChange, label, disabled = false }) {
             onClick={() => !disabled && onChange(!checked)}
             className={cx(
                 "relative h-7 w-12 shrink-0 rounded-full transition disabled:cursor-not-allowed disabled:opacity-50",
-                checked ? "bg-brand" : "bg-line"
+                checked ? "bg-brand" : "bg-ink-3"
             )}
         >
             <span
@@ -521,74 +555,56 @@ export function Switch({ checked, onChange, label, disabled = false }) {
 
 export function Modal({ open, onClose, title, children, footer }) {
     const ref = useRef(null);
+    const titleId = useId();
     const onCloseRef = useRef(onClose);
     useEffect(() => {
         onCloseRef.current = onClose;
     }, [onClose]);
 
+    // Native <dialog>: top layer, inert page, focus containment, Esc and focus return come
+    // from the browser. The parent still owns the open state through open / onClose.
     useEffect(() => {
-        if (!open) return;
-        const prev = document.activeElement;
-        const onKey = (e) => e.key === "Escape" && onCloseRef.current?.();
-        document.addEventListener("keydown", onKey);
-        const prevBody = document.body.style.overflow;
-        const prevHtml = document.documentElement.style.overflow;
-        document.body.style.overflow = "hidden";
-        document.documentElement.style.overflow = "hidden";
-        // Only focus container on initial open if an element inside it isn't already focused
-        if (!ref.current?.contains(document.activeElement)) {
-            ref.current?.focus();
-        }
-        return () => {
-            document.removeEventListener("keydown", onKey);
-            document.body.style.overflow = prevBody;
-            document.documentElement.style.overflow = prevHtml;
-            // Only restore focus to previous trigger element if still mounted
-            if (prev && typeof prev.focus === "function") {
-                try {
-                    prev.focus();
-                } catch {
-                    // Ignore focus errors on unmounted elements
-                }
-            }
-        };
+        const d = ref.current;
+        if (!d) return;
+        if (open && !d.open) d.showModal();
+        if (!open && d.open) d.close();
     }, [open]);
-    if (!open) return null;
+
     return (
-        <div
-            className="fixed inset-0 z-50 flex items-end justify-center bg-black/60 backdrop-blur-xs overscroll-contain sm:items-center sm:p-4"
-            style={{ touchAction: "none" }}
-            onMouseDown={(e) => e.target === e.currentTarget && onCloseRef.current?.()}
-            onTouchMove={(e) => e.target === e.currentTarget && e.preventDefault()}
+        <dialog
+            ref={ref}
+            aria-labelledby={titleId}
+            className="stew-dialog"
+            onCancel={(e) => {
+                e.preventDefault();
+                onCloseRef.current?.();
+            }}
+            onClick={(e) => e.target === e.currentTarget && onCloseRef.current?.()}
         >
-            <div
-                ref={ref}
-                tabIndex={-1}
-                role="dialog"
-                aria-modal="true"
-                aria-label={title}
-                style={{ touchAction: "pan-y" }}
-                className="max-h-[90vh] w-full max-w-md overflow-y-auto rounded-t-2xl border border-line bg-surface p-5 shadow-2xl outline-none sm:rounded-3xl"
-            >
-                <div className="mb-3 flex items-start justify-between gap-3">
-                    <h2 className="text-lg font-extrabold">{title}</h2>
-                    <button
-                        type="button"
-                        onClick={onClose}
-                        aria-label="Close"
-                        className="grid h-9 w-9 shrink-0 place-items-center rounded-lg hover:bg-sunken"
-                    >
-                        <X className="h-5 w-5" />
-                    </button>
-                </div>
-                {children}
-                {footer && (
-                    <div className="mt-5 flex flex-wrap justify-end gap-2">
-                        {footer}
+            {open && (
+                <div className="p-5">
+                    <div className="mb-3 flex items-start justify-between gap-3">
+                        <h2 id={titleId} className="text-lg font-extrabold">
+                            {title}
+                        </h2>
+                        <button
+                            type="button"
+                            onClick={onClose}
+                            aria-label="Close"
+                            className="-mr-2 -mt-2 grid h-11 w-11 shrink-0 place-items-center rounded-full hover:bg-sunken"
+                        >
+                            <X className="h-5 w-5" aria-hidden="true" />
+                        </button>
                     </div>
-                )}
-            </div>
-        </div>
+                    {children}
+                    {footer && (
+                        <div className="mt-5 flex flex-wrap justify-end gap-2">
+                            {footer}
+                        </div>
+                    )}
+                </div>
+            )}
+        </dialog>
     );
 }
 
@@ -599,9 +615,9 @@ export function ThemeToggle() {
             type="button"
             aria-label={dark ? "Switch to light mode" : "Switch to dark mode"}
             onClick={() => setMode(dark ? "light" : "dark")}
-            className="grid h-10 w-10 place-items-center rounded-full border border-line text-ink-2 hover:bg-sunken"
+            className="grid h-11 w-11 place-items-center rounded-full border border-line bg-surface text-ink-2 hover:bg-sunken"
         >
-            {dark ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+            {dark ? <Sun className="h-4 w-4" aria-hidden="true" /> : <Moon className="h-4 w-4" aria-hidden="true" />}
         </button>
     );
 }
@@ -748,6 +764,55 @@ export function TruncationNotice({
                     Load more
                 </Button>
             )}
+        </div>
+    );
+}
+
+/** Inline notice. Tone is always paired with an icon so meaning never rests on colour alone. */
+export function Banner({ tone = "warn", icon: Icon = TriangleAlert, children, className = "", ...p }) {
+    const T = { warn: "bg-warn-soft text-warn", bad: "bg-bad-soft text-bad", ok: "bg-ok-soft text-ok", brand: "bg-brand-soft text-brand-strong" };
+    return (
+        <div className={cx("flex items-start gap-2.5 rounded-xl p-3.5 text-sm font-medium", T[tone], className)} {...p}>
+            <Icon aria-hidden="true" className="mt-0.5 h-4 w-4 shrink-0" />
+            <div className="min-w-0">{children}</div>
+        </div>
+    );
+}
+
+/**
+ * Scrollable, keyboard-focusable table region. Below 640px the table collapses to one card per row:
+ * the header text is copied into a data-label attribute on each cell (DOM attributes only, no HTML
+ * injection) and CSS (.stack-table) shows it beside the value.
+ */
+export function TableWrap({ label, children, className = "" }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const root = ref.current;
+        if (!root) return;
+        const apply = () => {
+            const t = root.querySelector("table");
+            if (!t) return;
+            const heads = [...t.querySelectorAll("thead th")].map((h) => h.textContent.trim());
+            t.querySelectorAll("tbody tr").forEach((tr) =>
+                [...tr.children].forEach((td, i) => {
+                    if (heads[i] && td.getAttribute("data-label") !== heads[i]) td.setAttribute("data-label", heads[i]);
+                })
+            );
+        };
+        apply();
+        const mo = new MutationObserver(apply);
+        mo.observe(root, { childList: true, subtree: true });
+        return () => mo.disconnect();
+    }, []);
+    return (
+        <div
+            ref={ref}
+            role="region"
+            tabIndex={0}
+            aria-label={label}
+            className={cx("stack-table overflow-x-auto rounded-2xl border border-line bg-surface", className)}
+        >
+            {children}
         </div>
     );
 }

@@ -1,0 +1,14 @@
+{
+    "name": "stew-e2e",
+    "private": true,
+    "version": "0.0.0",
+    "type": "module",
+    "description": "Test tooling only. Not part of the app bundle and not installed by the Vercel build.",
+    "scripts": {
+        "test": "playwright test -c e2e/playwright.config.js"
+    },
+    "devDependencies": {
+        "@axe-core/playwright": "4.14.0",
+        "@playwright/test": "1.65.1"
+    }
+}

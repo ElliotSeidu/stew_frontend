@@ -1,0 +1,17 @@
+{
+  "name": "forgot",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/forgot",
+  "title": "Forgot password | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 8,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1
+  },
+  "failed": []
+}
