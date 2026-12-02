@@ -7,11 +7,15 @@
   "overflowX": false,
   "axeSeriousCritical": 0,
   "axe": [],
-  "consoleErrors": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
   "csp": [],
   "requests": 9,
   "apiCalls": {
     "POST /api/analytics/events/": 2
   },
-  "failed": []
+  "failed": [
+    "500 POST /api/analytics/events/"
+  ]
 }

@@ -16,7 +16,7 @@ const VIEWPORTS = {
 }
 
 export default defineConfig({
-  testDir: './e2e',
+  testDir: '.',
   timeout: 120_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -26,13 +26,17 @@ export default defineConfig({
   outputDir: 'test-results/artifacts',
   use: {
     baseURL: process.env.STEW_BASE_URL || 'http://localhost:4173',
-    // Use the locally installed Chrome so no browser download is needed.
-    channel: 'chrome',
     trace: 'off',
     serviceWorkers: 'block',
   },
-  projects: Object.entries(VIEWPORTS).map(([name, viewport]) => ({
-    name,
-    use: { viewport, isMobile: false },
-  })),
+  projects: [
+    // Chromium projects use the locally installed Chrome (no browser download).
+    ...Object.entries(VIEWPORTS).map(([name, viewport]) => ({
+      name,
+      use: { viewport, isMobile: false, channel: 'chrome' },
+    })),
+    // Cross-browser smoke at 375 width (see e2e/crossbrowser.spec.js). Needs: npx playwright install firefox webkit
+    { name: 'firefox', use: { browserName: 'firefox', viewport: VIEWPORTS.mobile } },
+    { name: 'webkit', use: { browserName: 'webkit', viewport: VIEWPORTS.mobile } },
+  ],
 })

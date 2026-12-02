@@ -13,11 +13,10 @@
   "apiCalls": {
     "POST /api/analytics/events/": 2,
     "GET /api/auth/me/": 1,
-    "GET /api/orders/STW-7553/": 1,
+    "GET /api/orders/STW-2095/": 1,
     "GET /api/orders/policy/": 1
   },
   "failed": [
-    "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
     "POST /api/analytics/events/ net::ERR_ABORTED"
   ]
 }

@@ -58,6 +58,7 @@ const V = {
         "bg-accent text-on-accent hover:brightness-110 active:brightness-95 shadow-sm",
     soft: "bg-brand-soft text-brand-strong hover:brightness-95",
     outline: "border border-line bg-surface text-ink hover:bg-sunken shadow-sm",
+    secondary: "border border-line bg-surface text-ink hover:bg-sunken shadow-sm",
     danger: "bg-bad text-on-solid hover:brightness-95 shadow-sm",
     ghost: "text-ink-2 hover:bg-sunken",
 };

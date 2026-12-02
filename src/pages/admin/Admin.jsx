@@ -197,7 +197,7 @@ export function AVendors() {
         <div className="space-y-6">
             <div className="flex flex-wrap items-center justify-between gap-3">
                 <h1 className="text-2xl font-extrabold">Vendors</h1>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     <Button
                         size="sm"
                         variant={tab === "active" ? "primary" : "outline"}
@@ -420,7 +420,7 @@ export function AOrders() {
                         refunds.
                     </p>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap gap-2">
                     {[
                         ["all", "All"],
                         ["active", "In progress"],
@@ -450,7 +450,7 @@ export function AOrders() {
                                     <div className="h-5 w-40 animate-pulse rounded bg-sunken" />
                                     <div className="h-3 w-56 animate-pulse rounded bg-sunken" />
                                 </div>
-                                <div className="flex gap-2">
+                                <div className="flex flex-wrap gap-2">
                                     <div className="h-6 w-16 animate-pulse rounded-full bg-sunken" />
                                     <div className="h-6 w-20 animate-pulse rounded-full bg-sunken" />
                                 </div>
@@ -726,7 +726,7 @@ export function AModeration() {
                                 ))}
                             </div>
                             <div className="h-12 w-full animate-pulse rounded-xl bg-sunken" />
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <div className="h-8 w-28 animate-pulse rounded-lg bg-sunken" />
                                 <div className="h-8 w-24 animate-pulse rounded-lg bg-sunken" />
                             </div>
@@ -772,7 +772,7 @@ export function AModeration() {
                                     {r.text}
                                 </p>
                             )}
-                            <div className="flex gap-2">
+                            <div className="flex flex-wrap gap-2">
                                 <Button
                                     size="sm"
                                     onClick={() =>

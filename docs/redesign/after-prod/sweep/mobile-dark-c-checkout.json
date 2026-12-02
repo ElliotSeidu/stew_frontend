@@ -1,0 +1,25 @@
+{
+  "name": "c-checkout",
+  "project": "mobile",
+  "theme": "dark",
+  "url": "/app/checkout",
+  "title": "Checkout | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "csp": [],
+  "requests": 19,
+  "apiCalls": {
+    "POST /api/analytics/events/": 3,
+    "GET /api/orders/policy/": 1,
+    "GET /api/auth/me/": 1
+  },
+  "failed": [
+    "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
+    "POST /api/analytics/events/ net::ERR_ABORTED",
+    "500 POST /api/analytics/events/"
+  ]
+}

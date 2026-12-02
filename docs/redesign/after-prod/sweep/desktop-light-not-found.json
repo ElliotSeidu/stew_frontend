@@ -1,0 +1,17 @@
+{
+  "name": "not-found",
+  "project": "desktop",
+  "theme": "light",
+  "url": "/this-page-does-not-exist",
+  "title": "Page not found | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 8,
+  "apiCalls": {
+    "POST /api/analytics/events/": 1
+  },
+  "failed": []
+}

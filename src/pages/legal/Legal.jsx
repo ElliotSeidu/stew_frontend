@@ -51,7 +51,7 @@ export default function Legal() {
                 </div>
             </header>
 
-            <div className="mx-auto grid max-w-5xl gap-6 px-4 py-6 sm:py-8 md:grid-cols-[220px_1fr] md:gap-8">
+            <div id="main" role="main" tabIndex={-1} className="mx-auto grid max-w-5xl gap-6 px-4 py-6 outline-none sm:py-8 md:grid-cols-[220px_1fr] md:gap-8">
                 <nav
                     aria-label="Legal documents"
                     className="-mx-4 flex gap-1.5 overflow-x-auto px-4 pb-2 no-scrollbar md:mx-0 md:px-0 md:flex-col md:self-start"

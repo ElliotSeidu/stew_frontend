@@ -264,7 +264,7 @@ export default function Landing() {
         <div>
             <style>{`@keyframes stew-hero-bar{from{width:0}to{width:100%}}`}</style>
             <SiteHeader />
-            <main>
+            <main id="main" tabIndex={-1} className="outline-none">
                 {/* HERO — AUTO-SWIPING CAROUSEL */}
                 <div className="mx-auto max-w-6xl px-4 py-6 md:py-10">
                     <div

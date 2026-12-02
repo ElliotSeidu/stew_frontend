@@ -1886,16 +1886,16 @@ export function VEarnings() {
             <Card>
                 <h2 className="mb-4 font-bold">Sales by day (last 7 days)</h2>
                 <div
-                    className="flex h-48 items-end gap-3"
+                    className="flex h-48 items-end gap-1.5 sm:gap-3"
                     role="img"
-                    aria-label="Bar chart of sales by day"
+                    aria-label={`Bar chart of sales by day. ${salesByDay.map((s) => `${s.d}: ${money(s.v)}`).join(", ")}`}
                 >
                     {salesByDay.map((s) => (
                         <div
                             key={s.d}
-                            className="flex flex-1 flex-col items-center gap-1"
+                            className="flex min-w-0 flex-1 flex-col items-center gap-1"
                         >
-                            <span className="num text-[11px] text-ink-3">
+                            <span className="num hidden text-[11px] text-ink-3 sm:inline">
                                 {s.v > 0 ? money(s.v) : "0"}
                             </span>
                             <div

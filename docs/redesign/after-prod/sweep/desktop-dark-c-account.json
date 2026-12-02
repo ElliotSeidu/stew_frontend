@@ -1,0 +1,21 @@
+{
+  "name": "c-account",
+  "project": "desktop",
+  "theme": "dark",
+  "url": "/app/account",
+  "title": "Account | STEW KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 17,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2,
+    "GET /api/auth/me/": 1
+  },
+  "failed": [
+    "GET /assets/plus-jakarta-sans-latin-wght-normal-eXO_dkmS.woff2 net::ERR_ABORTED",
+    "POST /api/analytics/events/ net::ERR_ABORTED"
+  ]
+}

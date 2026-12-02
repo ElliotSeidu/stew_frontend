@@ -11,7 +11,7 @@ export default function NotFound() {
               ? "/app/admin"
               : "/app";
     return (
-        <div className="grid min-h-dvh place-items-center p-4">
+        <div id="main" role="main" tabIndex={-1} className="grid min-h-dvh place-items-center p-4 outline-none">
             <EmptyState
                 icon={Compass}
                 title="Page not found"

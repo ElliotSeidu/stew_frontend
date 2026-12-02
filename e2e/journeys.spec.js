@@ -9,7 +9,8 @@ import path from 'node:path'
 
 const summary = {}
 const note = (k, v) => { summary[k] = v }
-test.afterAll((_f, info) => {
+test.afterAll(({ browser }, info) => {
+  void browser
   save(path.join(OUT, 'journeys', `summary-${info?.project?.name || 'x'}.json`), summary)
 })
 

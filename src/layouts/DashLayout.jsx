@@ -89,19 +89,19 @@ export default function DashLayout({ kind }) {
         ) : (
           /* Admin Header: Logo row on top, and dedicated navigation bar BELOW the logo on larger screens */
           <div>
-            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
+            <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-3 sm:px-4">
               <div className="flex shrink-0 items-center gap-2.5">
                 <Link to="/app/admin" aria-label="STEW admin"><Logo /></Link>
-                <Badge tone="brand">Admin Console</Badge>
+                <Badge tone="brand" className="hidden min-[360px]:inline-flex">Admin Console</Badge>
               </div>
 
-              <div className="flex shrink-0 items-center gap-2">
+              <div className="flex shrink-0 items-center gap-1">
                 <ThemeToggle />
                 <Button
                   variant="ghost"
                   size="sm"
                   onClick={() => setAskLogout(true)}
-                  className="text-ink-2"
+                  className="text-ink-2 !px-3 sm:!px-4"
                   title="Log out"
                   aria-label="Log out"
                 >
