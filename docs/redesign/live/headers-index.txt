@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 17
+Cache-Control: public, max-age=0, must-revalidate
+Content-Disposition: inline
+Content-Length: 1671
+Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co; connect-src 'self' https://*.onrender.com https://api.paystack.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'self'
+Content-Type: text/html; charset=utf-8
+Date: Wed, 02 Dec 2026 15:11:10 GMT
+Etag: "c916fc52fd17052e803e44f1d069926c"
+Last-Modified: Wed, 02 Dec 2026 15:10:53 GMT
+Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+Referrer-Policy: strict-origin-when-cross-origin
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+X-Robots-Tag: noindex, nofollow
+X-Vercel-Cache: HIT
+X-Vercel-Id: cpt1::krmzs-1796224270616-147450bb8d87
+

@@ -1,0 +1,22 @@
+HTTP/1.1 200 OK
+Accept-Ranges: bytes
+Access-Control-Allow-Origin: *
+Age: 0
+Cache-Control: no-cache
+Content-Disposition: inline; filename="manifest.webmanifest"
+Content-Length: 579
+Content-Security-Policy-Report-Only: default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co; connect-src 'self' https://*.onrender.com https://api.paystack.co; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: https:; frame-ancestors 'none'; base-uri 'self'
+Content-Type: application/manifest+json; charset=utf-8
+Date: Wed, 02 Dec 2026 15:11:16 GMT
+Etag: "bb8395d7d0d08b2348e778f6a96b59fc"
+Last-Modified: Wed, 02 Dec 2026 15:11:16 GMT
+Permissions-Policy: geolocation=(), camera=(), microphone=(), payment=()
+Referrer-Policy: strict-origin-when-cross-origin
+Server: Vercel
+Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
+X-Content-Type-Options: nosniff
+X-Frame-Options: DENY
+X-Robots-Tag: noindex, nofollow
+X-Vercel-Cache: MISS
+X-Vercel-Id: cpt1::jpl2w-1796224275539-ac66a207c313
+

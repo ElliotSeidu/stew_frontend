@@ -1,0 +1,290 @@
+[
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "light",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "light",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "light",
+  "page": "signup",
+  "banner": 1,
+  "title": "Create account | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "light",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "csp": [],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/analytics/events/": 5,
+   "/api/meals/": 1,
+   "/api/auth/login/": 1
+  }
+ },
+ {
+  "page": "service-worker",
+  "registered": true,
+  "scope": "https://stewfrontend.vercel.app/",
+  "caches": 1,
+  "cachedUrls": 31,
+  "apiCached": []
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "dark",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "dark",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "dark",
+  "page": "signup",
+  "banner": 1,
+  "title": "Create account | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "375",
+  "theme": "dark",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "csp": [],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/meals/": 1,
+   "/api/analytics/events/": 6,
+   "/api/auth/login/": 1
+  }
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "light",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "light",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "light",
+  "page": "signup",
+  "banner": 1,
+  "title": "Create account | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "light",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "csp": [],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/meals/": 1,
+   "/api/analytics/events/": 5,
+   "/api/auth/login/": 1
+  }
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "dark",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "dark",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "dark",
+  "page": "signup",
+  "banner": 1,
+  "title": "Create account | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "chromium",
+  "viewport": "1280",
+  "theme": "dark",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "csp": [],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/meals/": 1,
+   "/api/analytics/events/": 5,
+   "/api/auth/login/": 1
+  }
+ },
+ {
+  "browser": "firefox",
+  "viewport": "375",
+  "theme": "light",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "firefox",
+  "viewport": "375",
+  "theme": "light",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "firefox",
+  "viewport": "375",
+  "theme": "light",
+  "page": "signup",
+  "banner": 1,
+  "title": "Create account | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "firefox",
+  "viewport": "375",
+  "theme": "light",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [],
+  "csp": [],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/meals/": 1,
+   "/api/analytics/events/": 7,
+   "/api/auth/login/": 1
+  }
+ },
+ {
+  "browser": "webkit",
+  "viewport": "375",
+  "theme": "light",
+  "page": "landing",
+  "banner": 1,
+  "title": "Campus food, sorted | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "webkit",
+  "viewport": "375",
+  "theme": "light",
+  "page": "login",
+  "banner": 1,
+  "title": "Log in | STEW KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "webkit",
+  "viewport": "375",
+  "theme": "light",
+  "page": "signup",
+  "banner": 0,
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflow": false
+ },
+ {
+  "browser": "webkit",
+  "viewport": "375",
+  "theme": "light",
+  "page": "bad-login",
+  "alert": "Incorrect email or password",
+  "errors": [
+   "pageerror: TypeError: Load failed",
+   "Failed to load resource: the server responded with a status of 400 ()"
+  ],
+  "csp": [
+   "The Content Security Policy 'default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co",
+   "The Content Security Policy 'default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co",
+   "The Content Security Policy 'default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co",
+   "The Content Security Policy 'default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co",
+   "The Content Security Policy 'default-src 'self'; script-src 'self' https://js.paystack.co; frame-src 'self' https://checkout.paystack.com https://js.paystack.co"
+  ],
+  "bad": [
+   "400 POST /api/auth/login/"
+  ],
+  "apiCalls": {
+   "/api/analytics/events/": 4,
+   "/api/auth/login/": 1
+  }
+ }
+]
