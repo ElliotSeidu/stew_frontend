@@ -1,0 +1,56 @@
+
+Running 50 tests using 1 worker
+
+  ok  1 [mobile] › e2e\extra.spec.js:10:1 › keyboard only: log in, add a dish, reach tray, open and Esc-close the cancel dialog (7.7s)
+  ok  2 [mobile] › e2e\extra.spec.js:46:1 › offline mid-checkout never shows a false success; online retry works (6.2s)
+  ok  3 [mobile] › e2e\extra.spec.js:70:1 › reduced motion: dialog and skeleton animations are off (3.7s)
+  -   4 [mobile] › e2e\extra.spec.js:90:1 › no horizontal scroll at 320px (and at 200% zoom of 640px)
+  ok  5 [mobile] › e2e\extra.spec.js:109:1 › Slow 3G: discover shows a skeleton first, then content, and a failed request shows retry (11.1s)
+  ok  6 [mobile] › e2e\extra.spec.js:130:1 › admin Conversations: a thread cannot be opened without a reason, and the reason is sent to the API (4.7s)
+  ok  7 [mobile] › e2e\extra.spec.js:159:1 › vendor header has exactly one "Order food" button, beside the theme switch and not beside the Open toggle (2.8s)
+  ok  8 [mobile] › e2e\extra.spec.js:175:1 › localStorage holds no student reference ID or payout number, and no password or OTP material (4.3s)
+  ok  9 [mobile] › e2e\journeys.spec.js:24:3 › J1 anonymous browse › landing, legal, redirect and 404 (1.8s)
+  ok 10 [mobile] › e2e\journeys.spec.js:45:3 › J2 register, verify, logout, login › non-campus email is rejected (2.8s)
+  ok 11 [mobile] › e2e\journeys.spec.js:58:3 › J2 register, verify, logout, login › register + OTP verify signs in (6.5s)
+  ok 12 [mobile] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side (4.2s)
+  ok 13 [mobile] › e2e\journeys.spec.js:93:3 › J2 register, verify, logout, login › wrong password is a generic error, correct password logs in (5.4s)
+  ok 14 [mobile] › e2e\journeys.spec.js:108:3 › J3 vendor apply, pending banner, approval, meal creation › new student applies to sell and sees the pending banner with disabled controls (3.3s)
+  ok 15 [mobile] › e2e\journeys.spec.js:132:3 › J3 vendor apply, pending banner, approval, meal creation › admin approves, then vendor can publish a dish (941ms)
+  ok 16 [mobile] › e2e\journeys.spec.js:146:3 › J3 vendor apply, pending banner, approval, meal creation › vendor adds a dish through the UI form (2.6s)
+  ok 17 [mobile] › e2e\journeys.spec.js:170:3 › J4-J7 order lifecycle (customer + vendor) › J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label (4.3s)
+  ok 18 [mobile] › e2e\journeys.spec.js:200:3 › J4-J7 order lifecycle (customer + vendor) › J5 unpaid order: customer sees Awaiting payment with Pay and Cancel; vendor never sees it (1.8s)
+  ok 19 [mobile] › e2e\journeys.spec.js:214:3 › J4-J7 order lifecycle (customer + vendor) › J6 cancel a paid order before prep: refund message; vanishes from vendor live view (1.8s)
+  ok 20 [mobile] › e2e\journeys.spec.js:228:3 › J4-J7 order lifecycle (customer + vendor) › J7 prep stages, handoff code is customer-only, vendor completes by code, customer reviews (2.7s)
+  ok 21 [mobile] › e2e\journeys.spec.js:256:3 › J8 support case and admin resolve (double-click guard) › student reports an order, admin resolves once (9.3s)
+  ok 22 [mobile] › e2e\journeys.spec.js:276:3 › J9 admin tabs › Conversations requires a reason first; Security tab and refund attention list load (2.9s)
+  ok 23 [mobile] › e2e\journeys.spec.js:289:3 › J10 suspended user › admin suspends a live session -> 401 handler clears storage and returns to login (3.4s)
+  ok 24 [mobile] › e2e\journeys.spec.js:312:3 › J11 XSS strings render inert › hostile dish name and note are plain text (5.2s)
+  ok 25 [mobile] › e2e\journeys.spec.js:325:3 › Polling frequency (recorded, not asserted) › customer orders and vendor dashboard request counts over 25s (53.9s)
+  -  26 [desktop] › e2e\extra.spec.js:10:1 › keyboard only: log in, add a dish, reach tray, open and Esc-close the cancel dialog
+  -  27 [desktop] › e2e\extra.spec.js:46:1 › offline mid-checkout never shows a false success; online retry works
+  -  28 [desktop] › e2e\extra.spec.js:70:1 › reduced motion: dialog and skeleton animations are off
+  -  29 [desktop] › e2e\extra.spec.js:90:1 › no horizontal scroll at 320px (and at 200% zoom of 640px)
+  -  30 [desktop] › e2e\extra.spec.js:109:1 › Slow 3G: discover shows a skeleton first, then content, and a failed request shows retry
+  ok 31 [desktop] › e2e\extra.spec.js:130:1 › admin Conversations: a thread cannot be opened without a reason, and the reason is sent to the API (4.0s)
+  ok 32 [desktop] › e2e\extra.spec.js:159:1 › vendor header has exactly one "Order food" button, beside the theme switch and not beside the Open toggle (1.8s)
+  -  33 [desktop] › e2e\extra.spec.js:175:1 › localStorage holds no student reference ID or payout number, and no password or OTP material
+  ok 34 [desktop] › e2e\journeys.spec.js:24:3 › J1 anonymous browse › landing, legal, redirect and 404 (1.7s)
+  ok 35 [desktop] › e2e\journeys.spec.js:45:3 › J2 register, verify, logout, login › non-campus email is rejected (3.7s)
+  ok 36 [desktop] › e2e\journeys.spec.js:58:3 › J2 register, verify, logout, login › register + OTP verify signs in (6.9s)
+  ok 37 [desktop] › e2e\journeys.spec.js:78:3 › J2 register, verify, logout, login › logout clears storage and revokes the token server-side (6.5s)
+  ok 38 [desktop] › e2e\journeys.spec.js:93:3 › J2 register, verify, logout, login › wrong password is a generic error, correct password logs in (9.6s)
+  ok 39 [desktop] › e2e\journeys.spec.js:108:3 › J3 vendor apply, pending banner, approval, meal creation › new student applies to sell and sees the pending banner with disabled controls (5.6s)
+  ok 40 [desktop] › e2e\journeys.spec.js:132:3 › J3 vendor apply, pending banner, approval, meal creation › admin approves, then vendor can publish a dish (2.0s)
+  ok 41 [desktop] › e2e\journeys.spec.js:146:3 › J3 vendor apply, pending banner, approval, meal creation › vendor adds a dish through the UI form (5.8s)
+  ok 42 [desktop] › e2e\journeys.spec.js:170:3 › J4-J7 order lifecycle (customer + vendor) › J4 customer: tray, checkout review step, mock payment; vendor sees the paid order with age label (7.1s)
+  ok 43 [desktop] › e2e\journeys.spec.js:200:3 › J4-J7 order lifecycle (customer + vendor) › J5 unpaid order: customer sees Awaiting payment with Pay and Cancel; vendor never sees it (2.3s)
+  ok 44 [desktop] › e2e\journeys.spec.js:214:3 › J4-J7 order lifecycle (customer + vendor) › J6 cancel a paid order before prep: refund message; vanishes from vendor live view (2.2s)
+  ok 45 [desktop] › e2e\journeys.spec.js:228:3 › J4-J7 order lifecycle (customer + vendor) › J7 prep stages, handoff code is customer-only, vendor completes by code, customer reviews (2.6s)
+  ok 46 [desktop] › e2e\journeys.spec.js:256:3 › J8 support case and admin resolve (double-click guard) › student reports an order, admin resolves once (7.9s)
+  ok 47 [desktop] › e2e\journeys.spec.js:276:3 › J9 admin tabs › Conversations requires a reason first; Security tab and refund attention list load (2.2s)
+  ok 48 [desktop] › e2e\journeys.spec.js:289:3 › J10 suspended user › admin suspends a live session -> 401 handler clears storage and returns to login (3.0s)
+  ok 49 [desktop] › e2e\journeys.spec.js:312:3 › J11 XSS strings render inert › hostile dish name and note are plain text (4.9s)
+  ok 50 [desktop] › e2e\journeys.spec.js:325:3 › Polling frequency (recorded, not asserted) › customer orders and vendor dashboard request counts over 25s (54.1s)
+
+  7 skipped
+  43 passed (5.3m)
