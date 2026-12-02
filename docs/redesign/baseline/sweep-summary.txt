@@ -1,0 +1,11 @@
+Shots: 160 ({"desktop":80,"mobile":80}, {"dark":80,"light":80})
+Routes with serious/critical axe violations: 27 shots -> landing, v-kitchen, a-compliance, a-orders, a-payouts, a-vendors, c-home, c-vendor, v-dashboard, a-audit, a-security
+Horizontal overflow: 0 shots -> none
+Console errors: 10 shots -> reset, signup, verify, a-security
+CSP violations logged: 0
+Axe rules hit (shots): {
+ "aria-hidden-focus (serious)": 4,
+ "label (critical)": 4,
+ "color-contrast (serious)": 16,
+ "scrollable-region-focusable (serious)": 6
+}

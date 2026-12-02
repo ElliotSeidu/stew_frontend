@@ -1,0 +1,17 @@
+{
+  "name": "reset",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/reset",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 11,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2
+  },
+  "failed": []
+}

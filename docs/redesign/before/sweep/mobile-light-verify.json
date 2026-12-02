@@ -1,0 +1,17 @@
+{
+  "name": "verify",
+  "project": "mobile",
+  "theme": "light",
+  "url": "/app/verify",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [],
+  "csp": [],
+  "requests": 12,
+  "apiCalls": {
+    "POST /api/analytics/events/": 3
+  },
+  "failed": []
+}

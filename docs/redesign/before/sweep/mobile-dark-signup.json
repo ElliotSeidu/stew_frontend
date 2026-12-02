@@ -1,0 +1,21 @@
+{
+  "name": "signup",
+  "project": "mobile",
+  "theme": "dark",
+  "url": "/app/signup",
+  "title": "STEW – Campus food, sorted | KNUST",
+  "overflowX": false,
+  "axeSeriousCritical": 0,
+  "axe": [],
+  "consoleErrors": [
+    "Failed to load resource: the server responded with a status of 500 (Internal Server Error)"
+  ],
+  "csp": [],
+  "requests": 10,
+  "apiCalls": {
+    "POST /api/analytics/events/": 2
+  },
+  "failed": [
+    "500 POST /api/analytics/events/"
+  ]
+}

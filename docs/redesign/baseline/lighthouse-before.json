@@ -1,0 +1,79 @@
+{
+  "landing": {
+    "tool": "lighthouse 13.6.0 mobile",
+    "url": "/",
+    "role": "anonymous",
+    "performance": 54,
+    "accessibility": 95,
+    "bestPractices": 0,
+    "seo": 92,
+    "fcpMs": 1037,
+    "lcpMs": 5755,
+    "tbtMs": 1309,
+    "cls": 0.001,
+    "transferKB": 1006,
+    "failedA11y": [
+      "aria-hidden-focus"
+    ]
+  },
+  "login": {
+    "tool": "lighthouse 13.6.0 mobile",
+    "url": "/app/login",
+    "role": "anonymous",
+    "performance": 80,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 91,
+    "fcpMs": 1399,
+    "lcpMs": 1399,
+    "tbtMs": 830,
+    "cls": 0.001,
+    "transferKB": 199,
+    "failedA11y": []
+  },
+  "signup": {
+    "tool": "lighthouse 13.6.0 mobile",
+    "url": "/app/signup",
+    "role": "anonymous",
+    "performance": 82,
+    "accessibility": 100,
+    "bestPractices": 96,
+    "seo": 91,
+    "fcpMs": 1478,
+    "lcpMs": 1478,
+    "tbtMs": 710,
+    "cls": 0,
+    "transferKB": 611,
+    "failedA11y": []
+  },
+  "discover": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/discover",
+    "role": "customer",
+    "lcpMs": 2732,
+    "cls": 0,
+    "tbtApproxMs": 600,
+    "transferKB": 867,
+    "requests": 17
+  },
+  "orders": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/orders",
+    "role": "customer",
+    "lcpMs": 3396,
+    "cls": 0,
+    "tbtApproxMs": 672,
+    "transferKB": 631,
+    "requests": 13
+  },
+  "vendor-orders": {
+    "tool": "playwright web-vitals (4x CPU, 1.6Mbps/150ms)",
+    "url": "/app/vendor",
+    "role": "vendor",
+    "lcpMs": 3464,
+    "cls": 0,
+    "tbtApproxMs": 570,
+    "transferKB": 646,
+    "requests": 14
+  }
+}
