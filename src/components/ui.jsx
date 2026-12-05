@@ -25,23 +25,13 @@ import { useTheme } from "../context/Providers";
 export function Logo({ className = "", word = true }) {
     return (
         <span className={cx("inline-flex items-center gap-2", className)}>
-            <span className="grid h-9 w-9 place-items-center rounded-xl bg-brand text-on-brand">
-                <svg
-                    viewBox="0 0 24 24"
-                    className="h-5 w-5"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2.2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    aria-hidden="true"
-                >
-                    <path d="M4 11h16a1 1 0 0 1 1 1v1a7 7 0 0 1-7 7H10a7 7 0 0 1-7-7v-1a1 1 0 0 1 1-1Z" />
-                    <path d="M7 4c0 1.5 1.5 2 1.5 3" />
-                    <path d="M12 3c0 1.5 1.5 2 1.5 3" />
-                    <path d="M17 4c0 1.5 1.5 2 1.5 3" />
-                </svg>
-            </span>
+            <img
+                src="/stew-logo.png"
+                alt={word ? "" : "STEW"}
+                width="36"
+                height="36"
+                className="h-9 w-9 shrink-0"
+            />
             {word && (
                 <span className="text-xl font-extrabold tracking-tight text-ink">
                     STEW
