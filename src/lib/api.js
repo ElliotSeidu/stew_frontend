@@ -189,6 +189,7 @@ const real = {
   createReview: (p) => post('/reviews/', p),
   applyVendor: (p) => post('/vendor/apply/', p),
   markVendor: () => post('/vendor/activate/'),
+  pushConfig: () => http('/notifications/config/'),
   subscribePush: (p) => post('/notifications/subscribe/', p),
   unsubscribePush: (p) => post('/notifications/unsubscribe/', p),
   // anonymous analytics: no auth header, no cookies
@@ -604,6 +605,7 @@ const mock = {
     }
     return { ok: true }
   },
+  async pushConfig() { return { enabled: true, publicKey: '' } },
   async subscribePush(p) { await wait(200); write('stew.pushSub', p); return { ok: true } },
   async unsubscribePush() { await wait(200); localStorage.removeItem('stew.pushSub'); return { ok: true } },
   async orderPolicy() {

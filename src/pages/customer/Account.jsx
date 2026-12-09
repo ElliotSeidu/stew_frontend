@@ -9,22 +9,11 @@ import { useAuth, useFavs, useTheme, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { analyticsEnabled, dnt } from '../../lib/analytics'
 import { useAsync, useInstall } from '../../lib/hooks'
-import { disablePush, enablePush, pushSupported } from '../../lib/push'
+import PushSwitch from '../../components/PushSwitch'
 import { NAV_DOCS } from '../legal/content'
 
 function Prefs() {
-  const toast = useToast()
-  const [push, setPush] = useState(localStorage.getItem('stew.push') === '1')
   const [stats, setStats] = useState(analyticsEnabled())
-  const togglePush = async (v) => {
-    try {
-      if (v) await enablePush()
-      else await disablePush()
-      setPush(v)
-    } catch (e) {
-      toast(e.message, 'bad')
-    }
-  }
   const toggleStats = (v) => {
     if (v) localStorage.removeItem('stew.analytics.off')
     else localStorage.setItem('stew.analytics.off', '1')
@@ -32,13 +21,7 @@ function Prefs() {
   }
   return (
     <Card className="space-y-4">
-      <div className="flex items-center justify-between gap-4">
-        <div>
-          <p className="text-sm font-semibold">Order notifications</p>
-          <p className="text-xs text-ink-3">{pushSupported ? 'Get told as your pot moves from shopping to ready for pickup.' : 'Not supported on this device or browser.'}</p>
-        </div>
-        {pushSupported && <Switch checked={push} onChange={togglePush} label="Order notifications" />}
-      </div>
+      <PushSwitch title="Order notifications" text="Get told when your food is ready and on pickup day." />
       <div className="flex items-center justify-between gap-4">
         <div>
           <p className="text-sm font-semibold">Anonymous usage stats</p>
