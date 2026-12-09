@@ -1,6 +1,5 @@
-import { api } from './api'
+import { api, MOCK } from './api'
 
-const KEY = import.meta.env.VITE_VAPID_PUBLIC_KEY
 export const pushSupported = typeof window !== 'undefined' && 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window
 
 const toKey = (s) => {
@@ -8,15 +7,29 @@ const toKey = (s) => {
   return Uint8Array.from([...raw].map((c) => c.charCodeAt(0)))
 }
 
+// The public VAPID key comes from the API, so turning push on needs no frontend rebuild.
+let configPromise = null
+export function getPushConfig() {
+  if (!configPromise) {
+    configPromise = api.pushConfig().catch(() => {
+      configPromise = null
+      return { enabled: false, publicKey: '' }
+    })
+  }
+  return configPromise
+}
+
 export async function enablePush() {
   if (!pushSupported) throw new Error('Notifications are not supported on this device')
+  const { enabled, publicKey } = await getPushConfig()
+  if (!enabled && !MOCK) throw new Error('Notifications are not switched on for STEW yet.')
   const perm = await Notification.requestPermission()
   if (perm !== 'granted') throw new Error('Notifications are blocked. Allow them in your browser settings.')
   let sub = null
-  if (KEY) {
+  if (publicKey) {
     const reg = await navigator.serviceWorker.getRegistration()
     if (!reg) throw new Error('The app is still getting ready. Try again in a moment.')
-    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(KEY) })
+    sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: toKey(publicKey) })
   }
   await api.subscribePush(sub ? sub.toJSON() : { mock: true })
   localStorage.setItem('stew.push', '1')

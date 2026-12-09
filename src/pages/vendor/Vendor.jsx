@@ -33,6 +33,7 @@ import {
     TruncationNotice,
 } from "../../components/ui";
 import { OrderCardSkeleton } from "../../components/cards";
+import PushSwitch from "../../components/PushSwitch";
 import { CAMPUS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
@@ -2116,7 +2117,6 @@ export function VSettings() {
         setError,
         formState: { errors, isSubmitting },
     } = useForm({ defaultValues: { payout: auth.user?.payout || "" } });
-    const [notify, setNotify] = useState(true);
 
     const handleLogout = () => {
         setAskLogout(false);
@@ -2172,21 +2172,10 @@ export function VSettings() {
                             })}
                         />
                     </Field>
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <p className="text-sm font-semibold">
-                                New order notifications
-                            </p>
-                            <p className="text-xs text-ink-3">
-                                Get told the moment an order lands.
-                            </p>
-                        </div>
-                        <Switch
-                            checked={notify}
-                            onChange={setNotify}
-                            label="Notifications"
-                        />
-                    </div>
+                    <PushSwitch
+                        title="New order notifications"
+                        text="Get told the moment a paid order lands, and on pickup day."
+                    />
                 </Card>
                 <Button type="submit" loading={isSubmitting}>
                     Save changes
