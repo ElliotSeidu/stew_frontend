@@ -9,7 +9,7 @@ import {
 const PNG = 'data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mP8z8BQDwAEhQGAhKmMIQAAAABJRU5ErkJggg=='
 
 test.beforeAll(async () => { clearRateLimits(); await restock() })
-test.beforeEach(({}, info) => { test.skip(info.project.name !== 'mobile', 'feature checks run once, at 375 wide') })
+test.beforeEach(({ browserName: _b }, info) => { test.skip(info.project.name !== 'mobile', 'feature checks run once, at 375 wide') })
 
 test('batch plan adds up paid orders per day and keeps a shopping list', async ({ page }) => {
   const cust = await freshCustomer('plan')

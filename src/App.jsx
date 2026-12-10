@@ -55,7 +55,8 @@ const VKitchen = lazyRoute(loadVendor, "VKitchen");
 const VMenu = lazyRoute(loadVendor, "VMenu");
 const VEarnings = lazyRoute(loadVendor, "VEarnings");
 const VSettings = lazyRoute(loadVendor, "VSettings");
-const VPlan = lazyRoute(loadVendor, "VPlan");
+// Batch plan is its own chunk so the main vendor chunk stays within budget.
+const VPlan = lazyRoute(() => import("./pages/vendor/Plan"), "VPlan");
 
 const loadAdmin = () => import("./pages/admin/Admin");
 const AOverview = lazyRoute(loadAdmin, "AOverview");
