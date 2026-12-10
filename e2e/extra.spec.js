@@ -187,3 +187,46 @@ test('localStorage holds no student reference ID or payout number, and no passwo
   await expect(page.getByLabel('Payout MoMo number')).toHaveValue(/\d{9,}/)
   results.storage = 'pass'
 })
+
+test('empty menu: customers see "No kitchens are cooking yet" and can ask to be notified', async ({ page, context }, info) => {
+  test.skip(info.project.name !== 'mobile')
+  await context.grantPermissions(['notifications'])
+  const cust = await freshCustomer('empty')
+  await page.route('**/api/meals/**', (r) => r.request().method() === 'GET' ? r.fulfill({ json: [], headers: { 'X-Total-Count': '0' } }) : r.continue())
+  await useSession(page, cust, null)
+  // headless Chrome cannot create a real push subscription (verified separately in a headed browser);
+  // mark this device as already subscribed so the test exercises the alert request itself
+  await page.evaluate(() => localStorage.setItem('stew.push', '1'))
+  await page.goto('/app')
+  await expect(page.getByRole('heading', { name: 'No kitchens are cooking yet' })).toBeVisible()
+  await page.goto('/app/discover')
+  await expect(page.getByRole('heading', { name: 'No kitchens are cooking yet' })).toBeVisible()
+  const cfg = await api('/notifications/config/')
+  if (cfg.data.enabled) {
+    await page.getByRole('button', { name: /notify me when food is up/i }).click()
+    await expect(page.getByRole('button', { name: /you'll be notified/i })).toBeVisible({ timeout: 20000 })
+    const r = await api('/notifications/dish-alert/', { token: cust.token })
+    expect(r.data.waiting).toBe(true)
+    await api('/notifications/dish-alert/', { method: 'DELETE', token: cust.token })
+  }
+  await expect(page.getByRole('link', { name: /open a kitchen/i })).toBeVisible()
+  results.emptyMenu = 'pass'
+})
+
+test('new kitchen sees a setup checklist; an established kitchen does not', async ({ page }, info) => {
+  test.skip(info.project.name !== 'mobile')
+  await loginAs(page, 'vendor', '/app/vendor')
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible()
+  await page.waitForTimeout(1500)
+  // demo vendor has dishes, is approved and open: only the alerts step can remain
+  const card = page.getByRole('heading', { name: 'Get your kitchen ready' })
+  if (await card.count()) await expect(page.getByText('Turn on new-order alerts')).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Add your first dish' })).toContainText('(done)')
+  // a kitchen with no dishes is told to add one
+  await page.route('**/api/meals/?mine=true**', (r) => r.fulfill({ json: [], headers: { 'X-Total-Count': '0' } }))
+  await page.reload()
+  await expect(card).toBeVisible()
+  await expect(page.getByRole('listitem').filter({ hasText: 'Add your first dish' })).toContainText('(to do)')
+  await expect(page.getByRole('link', { name: 'Add a dish' })).toHaveAttribute('href', '/app/vendor/menu')
+  results.firstSteps = 'pass'
+})

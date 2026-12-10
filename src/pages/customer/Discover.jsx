@@ -5,6 +5,7 @@ import { Button, Card, EmptyState, ErrorState, Select, TruncationNotice } from '
 import { MealCard, MealCardSkeleton, useTray } from '../../components/cards'
 import { api } from '../../lib/api'
 import { usePagedList } from '../../lib/hooks'
+import NoFoodYet from '../../components/NoFoodYet'
 import { CAMPUS } from '../../config'
 import { read, write, money } from '../../lib/utils'
 
@@ -266,6 +267,8 @@ type="button"
                 <MealCardSkeleton key={i} />
               ))}
             </div>
+          ) : !(meals.data || []).length ? (
+            <NoFoodYet />
           ) : results.length ? (
             <>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 xl:grid-cols-4">

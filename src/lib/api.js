@@ -190,6 +190,7 @@ const real = {
   applyVendor: (p) => post('/vendor/apply/', p),
   markVendor: () => post('/vendor/activate/'),
   pushConfig: () => http('/notifications/config/'),
+  dishAlert: (method = 'GET') => http('/notifications/dish-alert/', { method }),
   subscribePush: (p) => post('/notifications/subscribe/', p),
   unsubscribePush: (p) => post('/notifications/unsubscribe/', p),
   // anonymous analytics: no auth header, no cookies
@@ -606,6 +607,7 @@ const mock = {
     return { ok: true }
   },
   async pushConfig() { return { enabled: true, publicKey: '' } },
+  async dishAlert(method = 'GET') { if (method === 'POST') write('stew.dishAlert', 1); if (method === 'DELETE') localStorage.removeItem('stew.dishAlert'); return { waiting: !!read('stew.dishAlert') } },
   async subscribePush(p) { await wait(200); write('stew.pushSub', p); return { ok: true } },
   async unsubscribePush() { await wait(200); localStorage.removeItem('stew.pushSub'); return { ok: true } },
   async orderPolicy() {
