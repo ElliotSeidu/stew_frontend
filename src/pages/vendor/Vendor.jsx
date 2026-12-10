@@ -598,6 +598,46 @@ function HandoffCodeForm({ order, onVerified }) {
     );
 }
 
+/** Setup checklist for a new kitchen. Disappears once every step is done. */
+function FirstSteps({ approved, open }) {
+    const mine = useAsync(() => api.myMeals(), []);
+    const dishes = (mine.data || []).length;
+    const alerts = typeof localStorage !== "undefined" && localStorage.getItem("stew.push") === "1";
+    if (mine.loading && !mine.data) return null;
+    const steps = [
+        { done: approved, label: "Kitchen approved by STEW", hint: "We check every kitchen before students can see it." },
+        { done: dishes > 0, label: "Add your first dish", hint: "Students can only order what is on your menu.", to: "/app/vendor/menu", cta: "Add a dish" },
+        { done: open, label: "Open for orders", hint: "Use the Open for orders switch above when your pot is ready to take orders." },
+        { done: alerts, label: "Turn on new-order alerts", hint: "Get a notification on this phone the moment a paid order lands.", to: "/app/vendor/settings", cta: "Turn on" },
+    ];
+    const left = steps.filter((s) => !s.done).length;
+    if (!left) return null;
+    return (
+        <Card className="space-y-3" aria-labelledby="first-steps-title">
+            <div>
+                <h2 id="first-steps-title" className="font-extrabold">Get your kitchen ready</h2>
+                <p className="text-xs text-ink-2">{left} step{left > 1 ? "s" : ""} left before students can order from you.</p>
+            </div>
+            <ol className="space-y-2">
+                {steps.map((s) => (
+                    <li key={s.label} className="flex items-start gap-3 rounded-xl bg-sunken p-3">
+                        <CircleCheck aria-hidden="true" className={`mt-0.5 h-5 w-5 shrink-0 ${s.done ? "text-ok" : "text-ink-3"}`} />
+                        <div className="min-w-0 flex-1">
+                            <p className={`text-sm font-bold ${s.done ? "text-ink-3 line-through" : "text-ink"}`}>
+                                {s.label}<span className="sr-only">{s.done ? " (done)" : " (to do)"}</span>
+                            </p>
+                            {!s.done && <p className="text-xs text-ink-2">{s.hint}</p>}
+                        </div>
+                        {!s.done && s.to && approved && (
+                            <Button to={s.to} size="sm" variant="outline">{s.cta}</Button>
+                        )}
+                    </li>
+                ))}
+            </ol>
+        </Card>
+    );
+}
+
 export function VDashboard() {
     const auth = useAuth();
     const toast = useToast();
@@ -891,6 +931,11 @@ export function VDashboard() {
                     </label>
                 </div>
             </div>
+
+            <FirstSteps
+                approved={!isPendingApproval}
+                open={open && !isPendingApproval}
+            />
 
             <div className="grid grid-cols-3 gap-2 sm:gap-3">
                 {[

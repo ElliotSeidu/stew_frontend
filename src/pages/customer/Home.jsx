@@ -7,6 +7,7 @@ import { CAMPUS, zoneName } from '../../config'
 import { useAuth } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { useAsync } from '../../lib/hooks'
+import NoFoodYet from '../../components/NoFoodYet'
 import { KINDS } from '../../lib/mockData'
 
 const CATEGORY_MAP = [
@@ -148,6 +149,8 @@ export default function Home() {
               <MealCardSkeleton key={i} />
             ))}
           </div>
+        ) : !list.length && !kind ? (
+          <NoFoodYet />
         ) : displayedList.length ? (
           <div className="space-y-4">
             <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3 lg:grid-cols-4">
