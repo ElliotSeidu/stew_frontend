@@ -6,6 +6,7 @@ import { MealCard, MealCardSkeleton, useTray } from '../../components/cards'
 import { api } from '../../lib/api'
 import { usePagedList } from '../../lib/hooks'
 import NoFoodYet from '../../components/NoFoodYet'
+import { ALLERGENS, DIETS } from '../../lib/tags'
 import { CAMPUS } from '../../config'
 import { read, write, money } from '../../lib/utils'
 
@@ -27,6 +28,8 @@ export default function Discover() {
   const [max, setMax] = useState(0)
   const [hall, setHall] = useState('')
   const [sort, setSort] = useState('relevance')
+  const [avoid, setAvoid] = useState([])
+  const [diet, setDiet] = useState('')
   const [recent, setRecent] = useState(() => read('stew.recent', []))
   const { add, openDetail, modal } = useTray()
   const meals = usePagedList((p) => api.meals(p), (m) => m.id)
@@ -65,13 +68,15 @@ export default function Discover() {
       (!cat || m.cat === cat) &&
       (!max || m.price <= max) &&
       (!hall || m.hall === hall) &&
-      (!now || (m.open && m.left > 0))
+      (!now || (m.open && m.left > 0)) &&
+      (!avoid.length || !(m.allergens || []).some((a) => avoid.includes(a))) &&
+      (!diet || (m.diet || []).includes(diet) || (diet === 'vegetarian' && (m.diet || []).includes('vegan')))
     )
     if (sort === 'low') r = [...r].sort((a, b) => a.price - b.price)
     if (sort === 'high') r = [...r].sort((a, b) => b.price - a.price)
     if (sort === 'rating') r = [...r].sort((a, b) => (b.rating || 0) - (a.rating || 0))
     return r
-  }, [meals.data, q, cat, max, hall, now, sort])
+  }, [meals.data, q, cat, max, hall, now, sort, avoid, diet])
 
   const [showFilters, setShowFilters] = useState(false)
 
@@ -81,6 +86,8 @@ export default function Discover() {
     setNow(false)
     setMax(0)
     setHall('')
+    setAvoid([])
+    setDiet('')
     setShowFilters(false)
   }
 
@@ -199,6 +206,32 @@ type="button"
               />
             </div>
 
+            {/* Diet and allergens (declared by kitchens) */}
+            <fieldset className="space-y-1.5 border-t border-line/70 pt-3">
+              <legend className="text-sm font-semibold text-ink-2">Diet</legend>
+              <Select value={diet} onChange={(e) => setDiet(e.target.value)} aria-label="Diet" className="text-sm font-semibold">
+                <option value="">Any</option>
+                {DIETS.map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </Select>
+            </fieldset>
+            <fieldset className="space-y-1 border-t border-line/70 pt-3">
+              <legend className="text-sm font-semibold text-ink-2">Leave out dishes with</legend>
+              <div className="grid grid-cols-2 gap-x-2">
+                {ALLERGENS.map(([k, l]) => (
+                  <label key={k} className="flex min-h-11 cursor-pointer items-center gap-2 text-sm text-ink">
+                    <input
+                      type="checkbox"
+                      className="h-5 w-5 accent-brand"
+                      checked={avoid.includes(k)}
+                      onChange={(e) => setAvoid((a) => (e.target.checked ? [...a, k] : a.filter((x) => x !== k)))}
+                    />
+                    {l}
+                  </label>
+                ))}
+              </div>
+              <p className="text-[11px] text-ink-3">Based on what kitchens declare. Check with the chef if an allergy is serious.</p>
+            </fieldset>
+
             {/* Campus Hall Filter */}
             <div className="space-y-1.5 border-t border-line/70 pt-3">
               <label className="block text-sm font-semibold text-ink-2">
@@ -235,14 +268,14 @@ type="button"
                 onClick={() => setShowFilters(!showFilters)}
                 aria-expanded={showFilters}
                 className={`inline-flex min-h-11 items-center gap-1.5 rounded-full border px-4 text-sm font-semibold transition-colors lg:hidden ${
-                  showFilters || now || max || hall
+                  showFilters || now || max || hall || diet || avoid.length
                     ? 'border-brand bg-brand text-on-brand'
                     : 'border-line bg-surface text-ink-2 hover:bg-sunken'
                 }`}
               >
                 <SlidersHorizontal className="h-3.5 w-3.5" />
                 {showFilters ? 'Hide filters' : 'Filters'}
-                {(now || max || hall) && <span className="grid h-4 w-4 place-items-center rounded-full bg-on-brand/20 text-[10px] font-black">{[now, !!max, !!hall].filter(Boolean).length}</span>}
+                {(now || max || hall || diet || avoid.length > 0) && <span className="grid h-4 w-4 place-items-center rounded-full bg-on-brand/20 text-[10px] font-black">{[now, !!max, !!hall, !!diet, avoid.length > 0].filter(Boolean).length}</span>}
               </button>
               <span className="text-xs font-bold text-ink-3 hidden sm:inline">Sort:</span>
               <Select

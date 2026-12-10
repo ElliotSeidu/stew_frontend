@@ -1,4 +1,5 @@
 import { useState, useMemo, useRef } from "react";
+import AdminGrowth from "../../components/AdminGrowth";
 import {
     Badge,
     Button,
@@ -138,6 +139,7 @@ export function AOverview() {
                     </ul>
                 </Card>
             )}
+            <AdminGrowth />
         </div>
     );
 }
@@ -771,6 +773,15 @@ export function AModeration() {
                                 <p className="rounded-xl bg-sunken p-3 text-sm text-ink-2">
                                     {r.text}
                                 </p>
+                            )}
+                            {r.photo && (
+                                <img
+                                    src={r.photo}
+                                    alt="Photo attached to this review (check before approving)"
+                                    width="320"
+                                    height="240"
+                                    className="aspect-[4/3] w-full max-w-xs rounded-xl object-cover"
+                                />
                             )}
                             <div className="flex flex-wrap gap-2">
                                 <Button

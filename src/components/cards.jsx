@@ -1,4 +1,6 @@
 import { useEffect, useState } from "react";
+import WaitlistButton from "./WaitlistButton";
+import { tagLabel } from "../lib/tags";
 import { Link } from "react-router-dom";
 import {
     ChevronLeft,
@@ -201,6 +203,25 @@ export function MealDetailModal({ meal, open, onClose, onAdd }) {
                                 "Authentic homemade Ghanaian pot prepared fresh for weekly batch pickup."}
                         </p>
                     </div>
+
+                    {(meal.allergens?.length > 0 || meal.diet?.length > 0) && (
+                        <div className="space-y-2">
+                            {meal.allergens?.length > 0 && (
+                                <p className="rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+                                    Contains: {meal.allergens.map(tagLabel).join(", ")}
+                                </p>
+                            )}
+                            {meal.diet?.length > 0 && (
+                                <p className="flex flex-wrap gap-1.5" aria-label="Diet">
+                                    {meal.diet.map((d) => (
+                                        <Badge key={d} tone="ok">{tagLabel(d)}</Badge>
+                                    ))}
+                                </p>
+                            )}
+                            <p className="text-[11px] text-ink-3">Declared by the kitchen. Ask the chef in the order chat if you have a serious allergy.</p>
+                        </div>
+                    )}
+                    {out && !closed && <WaitlistButton mealId={meal.id} />}
 
                     {/* Special notes */}
                     <div>

@@ -10,6 +10,8 @@ import { api } from '../../lib/api'
 import { analyticsEnabled, dnt } from '../../lib/analytics'
 import { useAsync, useInstall } from '../../lib/hooks'
 import PushSwitch from '../../components/PushSwitch'
+import WeeklyOrders from '../../components/WeeklyOrders'
+import Invite from '../../components/Invite'
 import { NAV_DOCS } from '../legal/content'
 
 function Prefs() {
@@ -168,6 +170,8 @@ export function Account() {
         {canInstall && <Button variant="soft" className="w-full" onClick={install}><Download className="h-4 w-4" />Install STEW on this device</Button>}
       </Card>
 
+      <WeeklyOrders />
+      <Invite />
       <Prefs />
 
       <Card className="p-2">

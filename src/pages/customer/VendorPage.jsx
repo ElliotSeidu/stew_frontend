@@ -163,6 +163,19 @@ export default function VendorPage() {
       </section>
 
       {/* Reviews Section */}
+      {v.photos?.length > 0 && (
+        <section aria-labelledby="kitchen-photos" className="space-y-3">
+          <h2 id="kitchen-photos" className="text-lg font-extrabold">Inside the kitchen</h2>
+          <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+            {v.photos.map((p, i) => (
+              <li key={i}>
+                <img src={p} alt={`${v.name} kitchen photo ${i + 1}`} width="320" height="240" loading="lazy" decoding="async" className="aspect-[4/3] w-full rounded-xl object-cover" />
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section aria-labelledby="reviews" className="space-y-3">
         <div className="flex items-center justify-between">
           <h2 id="reviews" className="text-xl sm:text-2xl font-black text-ink">
@@ -200,6 +213,7 @@ export default function VendorPage() {
                   </div>
                 )}
                 {r.text && <p className="text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{r.text}</p>}
+                {r.photo && <img src={r.photo} alt="Photo from a student who ordered here" width="320" height="240" loading="lazy" decoding="async" className="aspect-[4/3] w-full max-w-xs rounded-xl object-cover" />}
               </li>
             ))}
           </ul>

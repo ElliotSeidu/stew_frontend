@@ -78,6 +78,14 @@ export function Cart() {
   )
 }
 
+/** True when the kitchen's cut-off for this pickup day (YYYY-MM-DD) has passed. Ghana time is UTC+0. */
+function closedFor(kitchen, dayId) {
+  if (!kitchen || kitchen.cutoffDays === null || kitchen.cutoffDays === undefined) return false
+  const [y, m, d] = dayId.split('-').map(Number)
+  const [hh, mm] = String(kitchen.cutoffTime || '18:00').split(':').map(Number)
+  return Date.now() >= Date.UTC(y, m - 1, d - kitchen.cutoffDays, hh, mm)
+}
+
 export function Checkout() {
   const { cart, subtotal, clear, vendorName } = useCart()
   const { user } = useAuth()
@@ -90,13 +98,17 @@ export function Checkout() {
   const [policy, setPolicy] = useState(null)
   const [pendingOrder, setPendingOrder] = useState(null)
   const [payStage, setPayStage] = useState(null)
-  const days = useMemo(() => cookDays(), [])
+  const allDays = useMemo(() => cookDays(), [])
+  const [kitchen, setKitchen] = useState(null)
   useEffect(() => {
     let alive = true
     api.orderPolicy().then((p) => { if (alive && p) setPolicy(p) }).catch(() => {})
+    if (cart.vendorId) api.vendor(cart.vendorId).then((v) => { if (alive) setKitchen(v) }).catch(() => {})
     return () => { alive = false }
-  }, [])
-  const { register, handleSubmit, setError, formState: { errors, isSubmitting } } = useForm({
+  }, [cart.vendorId])
+  // Days whose orders this kitchen has already closed (its cut-off) are not offered.
+  const days = useMemo(() => allDays.filter((d) => !closedFor(kitchen, d.id)), [allDays, kitchen])
+  const { register, handleSubmit, setError, setValue, getValues, formState: { errors, isSubmitting } } = useForm({
     mode: 'onTouched',
     defaultValues: {
       area: user?.area || user?.hall || '',
@@ -108,6 +120,9 @@ export function Checkout() {
     },
   })
   useEffect(() => { track('checkout_started') }, [])
+  useEffect(() => {
+    if (!days.some((d) => d.id === getValues('pickupDay'))) setValue('pickupDay', days[0]?.id || '')
+  }, [days, getValues, setValue])
   if (!cart.lines.length && !pendingOrder) return <EmptyState icon={ShoppingBag} title="Nothing to check out" action={<Button to="/app/discover">Browse food</Button>} />
 
   const fee = feeFor(subtotal)
@@ -188,6 +203,13 @@ export function Checkout() {
               {days.map((d) => <option key={d.id} value={d.id}>{d.weekday} {d.date}</option>)}
             </Select>
           </Field>
+          {kitchen?.cutoffDays !== null && kitchen?.cutoffDays !== undefined && (
+            <p className={days.length ? 'text-xs text-ink-3' : 'rounded-lg bg-warn-soft p-3 text-sm font-semibold text-warn'} role={days.length ? undefined : 'alert'}>
+              {days.length
+                ? `${kitchen.name} closes orders ${kitchen.cutoffDays} day${kitchen.cutoffDays > 1 ? 's' : ''} before pickup, at ${kitchen.cutoffTime}.`
+                : `${kitchen.name} has closed orders for every day this week. Check back after the next batch.`}
+            </p>
+          )}
           <Field label="Roughly what time?" error={errors.pickupSlot}>
             <Select invalid={errors.pickupSlot} {...register('pickupSlot', { required: 'Choose a time' })}>
               {PICKUP_SLOTS.map((s) => <option key={s.id} value={s.id}>{s.label}</option>)}

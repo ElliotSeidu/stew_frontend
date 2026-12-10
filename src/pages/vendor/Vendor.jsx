@@ -34,6 +34,7 @@ import {
 } from "../../components/ui";
 import { OrderCardSkeleton } from "../../components/cards";
 import PushSwitch from "../../components/PushSwitch";
+import { ALLERGENS, DIETS } from "../../lib/tags";
 import { CAMPUS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
@@ -1340,6 +1341,8 @@ export function VDashboard() {
 }
 
 /* ---------- Menu ---------- */
+const tagList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
 function ItemForm({ onSave, item, submitting }) {
     const editing = !!item;
     const [image, setImage] = useState(item?.image || null);
@@ -1357,6 +1360,8 @@ function ItemForm({ onSave, item, submitting }) {
             stock: item?.left ?? item?.stock ?? 10,
             cat: item?.cat || CATEGORIES[0],
             desc: item?.desc || "",
+            allergens: item?.allergens || [],
+            diet: item?.diet || [],
         },
     });
 
@@ -1469,6 +1474,28 @@ function ItemForm({ onSave, item, submitting }) {
                     ))}
                 </Select>
             </Field>
+            <fieldset className="space-y-1">
+                <legend className="text-sm font-semibold text-ink-2">Contains (allergens)</legend>
+                <div className="grid grid-cols-2 gap-x-2">
+                    {ALLERGENS.map(([k, l]) => (
+                        <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" value={k} className="h-5 w-5 accent-brand" {...register("allergens")} />
+                            {l}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+            <fieldset className="space-y-1">
+                <legend className="text-sm font-semibold text-ink-2">Diet</legend>
+                <div className="flex flex-wrap gap-x-4">
+                    {DIETS.map(([k, l]) => (
+                        <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" value={k} className="h-5 w-5 accent-brand" {...register("diet")} />
+                            {l}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
             <Field label="Description" error={errors.desc}>
                 <Textarea
                     invalid={errors.desc}
@@ -1570,6 +1597,8 @@ export function VMenu() {
                 cat: d.cat,
                 desc: d.desc,
                 image: d.image || "",
+                allergens: tagList(d.allergens),
+                diet: tagList(d.diet),
                 on: true,
             });
             setDbItems((prev) => [created, ...prev]);
@@ -1595,6 +1624,8 @@ export function VMenu() {
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
+                    allergens: tagList(d.allergens),
+                    diet: tagList(d.diet),
                     on: true,
                 });
                 setDbItems((prev) => [created, ...prev]);
@@ -1608,6 +1639,8 @@ export function VMenu() {
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
+                    allergens: tagList(d.allergens),
+                    diet: tagList(d.diet),
                 });
                 setDbItems((prev) =>
                     prev.map((x) => (x.id === editing.id ? updated : x))
@@ -1984,9 +2017,27 @@ export function VKitchen() {
             bio: auth.user?.bio || "",
             prep: auth.user?.prep || 6,
             payout: auth.user?.payout || "",
+            cutoffDays: auth.user?.cutoffDays ?? "",
+            cutoffTime: auth.user?.cutoffTime || "18:00",
         },
     });
     const kitchenName = watch("kitchen") || "";
+    const cutoffDays = watch("cutoffDays");
+    const [photos, setPhotos] = useState(() => auth.user?.kitchenPhotos || []);
+    const addPhoto = async (e) => {
+        try {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            setBusy(true);
+            const url = await fileToWideDataUrl(f, 640);
+            setPhotos((p) => [...p, url].slice(0, 4));
+        } catch (err) {
+            setError("root", { message: err.message });
+        } finally {
+            setBusy(false);
+        }
+    };
 
     const pickLogo = async (e) => {
         try {
@@ -2011,6 +2062,9 @@ export function VKitchen() {
                 bio: d.bio,
                 prep: d.prep,
                 logo: logo || "",
+                cutoffDays: d.cutoffDays === "" ? null : Number(d.cutoffDays),
+                cutoffTime: d.cutoffTime || "18:00",
+                kitchenPhotos: photos,
             });
             toast("Kitchen profile saved");
         } catch (err) {
@@ -2132,6 +2186,48 @@ export function VKitchen() {
                         })}
                     />
                 </Field>
+            </Card>
+
+            <Card className="space-y-4">
+                <div>
+                    <h2 className="font-bold">Order cut-off</h2>
+                    <p className="text-xs text-ink-2">Stop new orders for a pickup day ahead of time, so you can shop and cook for a known number of pots.</p>
+                </div>
+                <Field label="Close orders">
+                    <Select {...register("cutoffDays")}>
+                        <option value="">No cut-off (orders close 2 days before, as now)</option>
+                        {[1, 2, 3, 4, 5, 6].map((n) => (
+                            <option key={n} value={n}>{n} day{n > 1 ? "s" : ""} before pickup</option>
+                        ))}
+                    </Select>
+                </Field>
+                {cutoffDays !== "" && cutoffDays !== null && cutoffDays !== undefined && (
+                    <Field label="At" hint="Ghana time">
+                        <Input type="time" {...register("cutoffTime", { required: "Choose a time" })} />
+                    </Field>
+                )}
+            </Card>
+
+            <Card className="space-y-3">
+                <div>
+                    <h2 className="font-bold">Kitchen photos</h2>
+                    <p className="text-xs text-ink-2">Up to 4 photos of your cooking space and pots, shown on your kitchen page. No people's faces or ID cards, please.</p>
+                </div>
+                {photos.length > 0 && (
+                    <ul className="grid grid-cols-2 gap-2">
+                        {photos.map((p, i) => (
+                            <li key={i} className="relative">
+                                <img src={p} alt={`Kitchen photo ${i + 1}`} width="320" height="240" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`}>
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {photos.length < 4 && (
+                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy} />
+                )}
             </Card>
 
             {errors.root && (
@@ -2287,3 +2383,4 @@ export function VSettings() {
         </div>
     );
 }
+
