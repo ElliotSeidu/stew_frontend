@@ -55,6 +55,7 @@ const VKitchen = lazyRoute(loadVendor, "VKitchen");
 const VMenu = lazyRoute(loadVendor, "VMenu");
 const VEarnings = lazyRoute(loadVendor, "VEarnings");
 const VSettings = lazyRoute(loadVendor, "VSettings");
+const VPlan = lazyRoute(loadVendor, "VPlan");
 
 const loadAdmin = () => import("./pages/admin/Admin");
 const AOverview = lazyRoute(loadAdmin, "AOverview");
@@ -208,6 +209,7 @@ const TITLES = [
     [/^\/app\/account/, "Account"],
     [/^\/app\/support/, "Support"],
     [/^\/app\/vendor\/apply/, "Open a kitchen"],
+    [/^\/app\/vendor\/plan/, "Batch plan"],
     [/^\/app\/vendor\/menu/, "Menu"],
     [/^\/app\/vendor\/kitchen/, "Kitchen"],
     [/^\/app\/vendor\/earnings/, "Earnings"],
@@ -302,6 +304,7 @@ export default function App() {
                         }
                     >
                         <Route index element={<VDashboard />} />
+                        <Route path="plan" element={<VPlan />} />
                         <Route path="menu" element={<VMenu />} />
                         <Route path="kitchen" element={<VKitchen />} />
                         <Route path="earnings" element={<VEarnings />} />

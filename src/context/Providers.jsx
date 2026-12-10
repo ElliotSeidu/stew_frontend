@@ -58,10 +58,11 @@ function ToastProvider({ children }) {
 
 // What is kept in localStorage between visits. The student reference ID and the payout MoMo number
 // stay in memory only (they are re-fetched from /auth/me/ on load), so they are not left at rest in the browser.
+// Kitchen photos are large, so they are not cached either.
 function forStorage(u) {
   if (!u || typeof u !== 'object') return u
   // eslint-disable-next-line no-unused-vars
-  const { referenceId, payout, ...rest } = u
+  const { referenceId, payout, kitchenPhotos, ...rest } = u
   return rest
 }
 
@@ -92,6 +93,9 @@ function sanitizeCachedUser(u) {
     vendorId: safe.vendorId,
     kitchenOpen: safe.kitchenOpen,
     vendorActive: safe.vendorActive,
+    cutoffDays: safe.cutoffDays,
+    cutoffTime: safe.cutoffTime,
+    kitchenPhotos: safe.kitchenPhotos,
   }
 }
 

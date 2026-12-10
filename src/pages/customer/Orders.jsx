@@ -1,4 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
+import { fileToWideDataUrl } from '../../lib/upload'
+import { RepeatWeeklyButton } from '../../components/WeeklyOrders'
 import { Controller, useForm } from 'react-hook-form'
 import { Link, Navigate, useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
@@ -622,6 +624,7 @@ export function OrderDetail() {
 
       <div className="grid gap-2 sm:grid-cols-3">
         <Button variant="outline" onClick={reorder}>Order again</Button>
+        {(ps === 'paid' || ps === 'released') && !cancelled && <RepeatWeeklyButton orderId={o.id} />}
         <Button variant="outline" to={`/app/support/new?order=${o.id}`}>Report a problem</Button>
         {o.status === 'delivered' && !o.reviewed ? (
           <Button to={`/app/orders/${o.id}/review`}>Rate your meal</Button>
@@ -680,10 +683,18 @@ export function Review() {
   const toast = useToast()
   const order = useAsync(() => api.order(id), [id])
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: { rating: 0, tags: [], text: '' } })
+  const [photo, setPhoto] = useState('')
+  const [photoErr, setPhotoErr] = useState('')
   if (order.loading && !order.data) return <ReviewSkeleton />
   if (order.data && order.data.status !== 'delivered')
     return <EmptyState title="Not ready to review yet" text="You can rate this order once it has been handed over." action={<Button to={`/app/orders/${id}`}>Back to order</Button>} />
-  const onSubmit = async (d) => { await api.createReview({ orderId: id, ...d }); toast('Thanks for your review!'); nav(`/app/orders/${id}`) }
+  const pickPhoto = async (e) => {
+    setPhotoErr('')
+    const f = e.target.files?.[0]
+    if (!f) { setPhoto(''); return }
+    try { setPhoto(await fileToWideDataUrl(f, 640)) } catch (err) { setPhotoErr(err.message); setPhoto('') }
+  }
+  const onSubmit = async (d) => { await api.createReview({ orderId: id, ...d, ...(photo ? { photo } : {}) }); toast('Thanks for your review!'); nav(`/app/orders/${id}`) }
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mx-auto max-w-lg space-y-5">
       <h1 className="text-2xl font-extrabold">Rate your meal</h1>
@@ -706,6 +717,10 @@ export function Review() {
         <Field label="Comment (optional)" error={errors.text}>
           <Textarea maxLength={500} invalid={errors.text} {...register('text', { maxLength: { value: 500, message: 'Max 500 characters' } })} />
         </Field>
+        <Field label="Photo of your food (optional)" hint="Shown on the kitchen page after STEW checks it." error={photoErr}>
+          <input type="file" accept="image/jpeg,image/png,image/webp" onChange={pickPhoto} className="block w-full text-sm file:mr-3 file:min-h-11 file:rounded-lg file:border-0 file:bg-brand-soft file:px-3 file:font-semibold file:text-brand-strong" />
+        </Field>
+        {photo && <img src={photo} alt="Your food photo preview" width="320" height="240" className="aspect-[4/3] w-full max-w-xs rounded-xl object-cover" />}
       </Card>
       <Button type="submit" className="w-full" loading={isSubmitting}>Submit review</Button>
     </form>

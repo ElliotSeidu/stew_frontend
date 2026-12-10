@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
 import {
-  ChartColumn, LayoutDashboard, LogOut, Settings, ShieldAlert, Store, UtensilsCrossed, Users,
+  ChartColumn, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldAlert, Store, UtensilsCrossed, Users,
   ReceiptText, MessageSquare, MessageSquareCheck, ShieldCheck, Wallet, FileText,
 } from 'lucide-react'
 import { Badge, Button, ConfirmDialog, KitchenLogo, Logo, ThemeToggle } from '../components/ui'
@@ -12,6 +12,7 @@ import { cx } from '../lib/utils'
 const LINKS = {
   vendor: [
     { to: '/app/vendor', label: 'Orders', icon: LayoutDashboard, end: true },
+    { to: '/app/vendor/plan', label: 'Plan', icon: ClipboardList },
     { to: '/app/vendor/menu', label: 'Menu', icon: UtensilsCrossed },
     { to: '/app/vendor/kitchen', label: 'Kitchen', icon: Store },
     { to: '/app/vendor/earnings', label: 'Earnings', icon: ChartColumn },

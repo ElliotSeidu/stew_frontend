@@ -45,6 +45,9 @@ export function Signup() {
   const auth = useAuth()
   const nav = useNavigate()
   const [waking, setWaking] = useState(false)
+  // Invite links look like /app/signup?ref=STEWABCDE; the code is only used to credit whoever shared it.
+  const loc = useLocation()
+  const [referralCode] = useState(() => (new URLSearchParams(loc.search).get('ref') || '').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 16))
   const { register, handleSubmit, watch, getValues, setError, formState: { errors, isSubmitting } } = useForm({ mode: 'onTouched', defaultValues: { accountType: 'customer' } })
   const accountType = watch('accountType')
   const selling = accountType === 'vendor' || accountType === 'both'
@@ -61,6 +64,7 @@ export function Signup() {
         ...data,
         email,
         accountType: data.accountType,
+        ...(referralCode ? { referralCode } : {}),
       })
       sessionStorage.setItem('stew.pending', email)
       if (wantsVendor) sessionStorage.setItem('stew.wantsVendor', '1')

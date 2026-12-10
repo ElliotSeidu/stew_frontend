@@ -21,6 +21,7 @@ import {
     Card,
     ConfirmDialog,
     EmptyState,
+    ErrorState,
     Field,
     Food,
     Input,
@@ -34,6 +35,7 @@ import {
 } from "../../components/ui";
 import { OrderCardSkeleton } from "../../components/cards";
 import PushSwitch from "../../components/PushSwitch";
+import { ALLERGENS, DIETS } from "../../lib/tags";
 import { CAMPUS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
@@ -1340,6 +1342,8 @@ export function VDashboard() {
 }
 
 /* ---------- Menu ---------- */
+const tagList = (v) => (Array.isArray(v) ? v : v ? [v] : []);
+
 function ItemForm({ onSave, item, submitting }) {
     const editing = !!item;
     const [image, setImage] = useState(item?.image || null);
@@ -1357,6 +1361,8 @@ function ItemForm({ onSave, item, submitting }) {
             stock: item?.left ?? item?.stock ?? 10,
             cat: item?.cat || CATEGORIES[0],
             desc: item?.desc || "",
+            allergens: item?.allergens || [],
+            diet: item?.diet || [],
         },
     });
 
@@ -1469,6 +1475,28 @@ function ItemForm({ onSave, item, submitting }) {
                     ))}
                 </Select>
             </Field>
+            <fieldset className="space-y-1">
+                <legend className="text-sm font-semibold text-ink-2">Contains (allergens)</legend>
+                <div className="grid grid-cols-2 gap-x-2">
+                    {ALLERGENS.map(([k, l]) => (
+                        <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" value={k} className="h-5 w-5 accent-brand" {...register("allergens")} />
+                            {l}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
+            <fieldset className="space-y-1">
+                <legend className="text-sm font-semibold text-ink-2">Diet</legend>
+                <div className="flex flex-wrap gap-x-4">
+                    {DIETS.map(([k, l]) => (
+                        <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
+                            <input type="checkbox" value={k} className="h-5 w-5 accent-brand" {...register("diet")} />
+                            {l}
+                        </label>
+                    ))}
+                </div>
+            </fieldset>
             <Field label="Description" error={errors.desc}>
                 <Textarea
                     invalid={errors.desc}
@@ -1570,6 +1598,8 @@ export function VMenu() {
                 cat: d.cat,
                 desc: d.desc,
                 image: d.image || "",
+                allergens: tagList(d.allergens),
+                diet: tagList(d.diet),
                 on: true,
             });
             setDbItems((prev) => [created, ...prev]);
@@ -1595,6 +1625,8 @@ export function VMenu() {
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
+                    allergens: tagList(d.allergens),
+                    diet: tagList(d.diet),
                     on: true,
                 });
                 setDbItems((prev) => [created, ...prev]);
@@ -1608,6 +1640,8 @@ export function VMenu() {
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
+                    allergens: tagList(d.allergens),
+                    diet: tagList(d.diet),
                 });
                 setDbItems((prev) =>
                     prev.map((x) => (x.id === editing.id ? updated : x))
@@ -1984,9 +2018,27 @@ export function VKitchen() {
             bio: auth.user?.bio || "",
             prep: auth.user?.prep || 6,
             payout: auth.user?.payout || "",
+            cutoffDays: auth.user?.cutoffDays ?? "",
+            cutoffTime: auth.user?.cutoffTime || "18:00",
         },
     });
     const kitchenName = watch("kitchen") || "";
+    const cutoffDays = watch("cutoffDays");
+    const [photos, setPhotos] = useState(() => auth.user?.kitchenPhotos || []);
+    const addPhoto = async (e) => {
+        try {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (!f) return;
+            setBusy(true);
+            const url = await fileToWideDataUrl(f, 640);
+            setPhotos((p) => [...p, url].slice(0, 4));
+        } catch (err) {
+            setError("root", { message: err.message });
+        } finally {
+            setBusy(false);
+        }
+    };
 
     const pickLogo = async (e) => {
         try {
@@ -2011,6 +2063,9 @@ export function VKitchen() {
                 bio: d.bio,
                 prep: d.prep,
                 logo: logo || "",
+                cutoffDays: d.cutoffDays === "" ? null : Number(d.cutoffDays),
+                cutoffTime: d.cutoffTime || "18:00",
+                kitchenPhotos: photos,
             });
             toast("Kitchen profile saved");
         } catch (err) {
@@ -2132,6 +2187,48 @@ export function VKitchen() {
                         })}
                     />
                 </Field>
+            </Card>
+
+            <Card className="space-y-4">
+                <div>
+                    <h2 className="font-bold">Order cut-off</h2>
+                    <p className="text-xs text-ink-2">Stop new orders for a pickup day ahead of time, so you can shop and cook for a known number of pots.</p>
+                </div>
+                <Field label="Close orders">
+                    <Select {...register("cutoffDays")}>
+                        <option value="">No cut-off (orders close 2 days before, as now)</option>
+                        {[1, 2, 3, 4, 5, 6].map((n) => (
+                            <option key={n} value={n}>{n} day{n > 1 ? "s" : ""} before pickup</option>
+                        ))}
+                    </Select>
+                </Field>
+                {cutoffDays !== "" && cutoffDays !== null && cutoffDays !== undefined && (
+                    <Field label="At" hint="Ghana time">
+                        <Input type="time" {...register("cutoffTime", { required: "Choose a time" })} />
+                    </Field>
+                )}
+            </Card>
+
+            <Card className="space-y-3">
+                <div>
+                    <h2 className="font-bold">Kitchen photos</h2>
+                    <p className="text-xs text-ink-2">Up to 4 photos of your cooking space and pots, shown on your kitchen page. No people's faces or ID cards, please.</p>
+                </div>
+                {photos.length > 0 && (
+                    <ul className="grid grid-cols-2 gap-2">
+                        {photos.map((p, i) => (
+                            <li key={i} className="relative">
+                                <img src={p} alt={`Kitchen photo ${i + 1}`} width="320" height="240" className="aspect-[4/3] w-full rounded-xl object-cover" />
+                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`}>
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                {photos.length < 4 && (
+                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy} />
+                )}
             </Card>
 
             {errors.root && (
@@ -2285,5 +2382,162 @@ export function VSettings() {
                 </p>
             </ConfirmDialog>
         </div>
+    );
+}
+
+const SLOT_LABEL = { morning: "Morning", afternoon: "Afternoon", evening: "Evening" };
+
+/** Per pickup day: how many portions of each dish to cook, by time slot, plus a shopping checklist. */
+export function VPlan() {
+    const orders = useAsync(() => api.orders({ scope: "vendor", limit: 200 }), []);
+    const [today] = useState(() => new Date().toISOString().slice(0, 10));
+    const days = useMemo(() => {
+        const live = (orders.data || []).filter(
+            (o) =>
+                !o.cancelledAt &&
+                o.status !== "cancelled" &&
+                ["paid", "released"].includes(o.payment?.status) &&
+                (o.prepStage || "accepted") !== "collected" &&
+                (o.pickupDay || "") >= today
+        );
+        const byDay = {};
+        for (const o of live) {
+            const d = (byDay[o.pickupDay] ||= { day: o.pickupDay, orders: 0, dishes: {}, slots: {} });
+            d.orders += 1;
+            d.slots[o.pickupSlot] = (d.slots[o.pickupSlot] || 0) + 1;
+            for (const l of o.lines || []) {
+                d.dishes[l.name] = (d.dishes[l.name] || 0) + Number(l.qty || 0);
+            }
+        }
+        return Object.values(byDay).sort((a, b) => a.day.localeCompare(b.day));
+    }, [orders.data, today]);
+
+    return (
+        <div className="space-y-5">
+            <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                    <h1 className="text-2xl font-extrabold">Batch plan</h1>
+                    <p className="text-sm text-ink-2">
+                        What to cook for each pickup day, from paid orders only.
+                    </p>
+                </div>
+                {days.length > 0 && (
+                    <Button variant="outline" size="sm" onClick={() => window.print()}>
+                        Print
+                    </Button>
+                )}
+            </div>
+            {orders.error ? (
+                <ErrorState onRetry={orders.retry} />
+            ) : orders.loading && !orders.data ? (
+                <div className="space-y-3" aria-hidden="true">
+                    <OrderCardSkeleton />
+                    <OrderCardSkeleton />
+                </div>
+            ) : days.length ? (
+                days.map((d) => <PlanDay key={d.day} plan={d} />)
+            ) : (
+                <EmptyState
+                    icon={ChefHat}
+                    title="Nothing to cook yet"
+                    text="When students pay for orders, your portions for each pickup day add up here."
+                />
+            )}
+        </div>
+    );
+}
+
+function PlanDay({ plan }) {
+    const key = `stew.shop.${plan.day}`;
+    const [items, setItems] = useState(() => {
+        try {
+            return JSON.parse(localStorage.getItem(key) || "[]");
+        } catch {
+            return [];
+        }
+    });
+    const [text, setText] = useState("");
+    const save = (next) => {
+        setItems(next);
+        localStorage.setItem(key, JSON.stringify(next));
+    };
+    const dishes = Object.entries(plan.dishes).sort((a, b) => b[1] - a[1]);
+    const total = dishes.reduce((s, [, n]) => s + n, 0);
+    return (
+        <Card className="space-y-4" aria-labelledby={`plan-${plan.day}`}>
+            <div className="flex flex-wrap items-baseline justify-between gap-2">
+                <h2 id={`plan-${plan.day}`} className="text-lg font-extrabold">
+                    {niceDay(plan.day)}
+                </h2>
+                <p className="text-sm text-ink-2">
+                    {plan.orders} order{plan.orders > 1 ? "s" : ""} · {total} portion{total > 1 ? "s" : ""}
+                </p>
+            </div>
+            <table className="w-full text-left text-sm">
+                <caption className="sr-only">Portions to cook for {niceDay(plan.day)}</caption>
+                <thead className="text-xs text-ink-3">
+                    <tr><th className="py-1">Dish</th><th className="py-1 text-right">Portions</th></tr>
+                </thead>
+                <tbody>
+                    {dishes.map(([name, n]) => (
+                        <tr key={name} className="border-t border-line">
+                            <td className="py-2 font-semibold">{name}</td>
+                            <td className="num py-2 text-right text-lg font-black">{n}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+            <p className="text-xs text-ink-2">
+                Pickups: {Object.entries(plan.slots).map(([s, n]) => `${SLOT_LABEL[s] || s} ${n}`).join(" · ")}
+            </p>
+            <div className="space-y-2 border-t border-line pt-3">
+                <h3 className="font-bold">Shopping list</h3>
+                {items.length > 0 && (
+                    <ul className="space-y-1">
+                        {items.map((it, i) => (
+                            <li key={i} className="flex items-center gap-3">
+                                <label className="flex min-h-11 flex-1 cursor-pointer items-center gap-3 text-sm">
+                                    <input
+                                        type="checkbox"
+                                        className="h-5 w-5 accent-brand"
+                                        checked={it.done}
+                                        onChange={() => save(items.map((x, j) => (j === i ? { ...x, done: !x.done } : x)))}
+                                    />
+                                    <span className={it.done ? "text-ink-3 line-through" : ""}>{it.text}</span>
+                                </label>
+                                <Button
+                                    variant="ghost"
+                                    size="sm"
+                                    aria-label={`Remove ${it.text}`}
+                                    onClick={() => save(items.filter((_, j) => j !== i))}
+                                >
+                                    <Trash2 className="h-4 w-4" aria-hidden="true" />
+                                </Button>
+                            </li>
+                        ))}
+                    </ul>
+                )}
+                <form
+                    className="flex gap-2"
+                    onSubmit={(e) => {
+                        e.preventDefault();
+                        const t = text.trim();
+                        if (!t) return;
+                        save([...items, { text: t.slice(0, 80), done: false }]);
+                        setText("");
+                    }}
+                >
+                    <Input
+                        value={text}
+                        onChange={(e) => setText(e.target.value)}
+                        placeholder="e.g. 3 bunches kontomire"
+                        aria-label={`Add to the shopping list for ${niceDay(plan.day)}`}
+                        maxLength={80}
+                    />
+                    <Button type="submit" variant="outline">Add</Button>
+                </form>
+                <p className="text-[11px] text-ink-3">Saved on this phone only.</p>
+            </div>
+        </Card>
     );
 }
