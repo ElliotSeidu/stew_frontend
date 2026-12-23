@@ -195,7 +195,11 @@ function CartProvider({ children }) {
     if (lastUid.current && lastUid.current !== uidNow) setCart(EMPTY)
     lastUid.current = uidNow
   }, [uidNow])
-  useEffect(() => write('stew.cart', cart), [cart])
+  useEffect(() => {
+    // Do not re-create the key after logout wiped storage just to store an empty tray.
+    if (!cart.lines.length && localStorage.getItem('stew.cart') === null) return
+    write('stew.cart', cart)
+  }, [cart])
   const value = useMemo(() => ({
     cart,
     count: cart.lines.reduce((s, l) => s + l.qty, 0),
@@ -243,7 +247,10 @@ function FavProvider({ children }) {
     if (lastUid.current && lastUid.current !== uidNow) setFavs([])
     lastUid.current = uidNow
   }, [uidNow])
-  useEffect(() => write('stew.favs', favs), [favs])
+  useEffect(() => {
+    if (!favs.length && localStorage.getItem('stew.favs') === null) return
+    write('stew.favs', favs)
+  }, [favs])
   const value = useMemo(() => ({
     favs,
     isFav: (k) => favs.includes(k),
