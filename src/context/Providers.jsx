@@ -115,8 +115,11 @@ function AuthProvider({ children }) {
   const toast = useToast()
   const handling401Ref = useRef(false)
   useEffect(() => {
-    if (localStorage.getItem('stew.token')) {
+    const tokenAtStart = localStorage.getItem('stew.token')
+    if (tokenAtStart) {
       api.me().then((u) => {
+        // A slow answer for a session that has since been replaced (another sign-in) must not overwrite it.
+        if (localStorage.getItem('stew.token') !== tokenAtStart) return
         const clean = sanitizeCachedUser(u)
         setUser(clean)
         write('stew.me', forStorage(clean))
