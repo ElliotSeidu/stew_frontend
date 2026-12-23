@@ -248,6 +248,26 @@ function CartProvider({ children }) {
     }),
     setNote: (id, note) => setCart((c) => ({ ...c, lines: c.lines.map((l) => (l.meal.id === id ? { ...l, note } : l)) })),
     clear: () => setCart(EMPTY),
+    // Bring tray lines in line with the server: current price and portions left. Quantities are clamped
+    // to what is left and sold-out lines are dropped. Returns what changed so the page can say so.
+    refresh: (fresh) => {
+      const byId = new Map(fresh.map((m) => [m.id, m]))
+      const changes = { price: [], removed: [], clamped: [] }
+      const lines = []
+      for (const l of cart.lines) {
+        const m = byId.get(l.meal.id)
+        const left = m && typeof m.left === 'number' ? m.left : Infinity
+        if (!m || m.on === false || left <= 0) { changes.removed.push(l.meal.name); continue }
+        if (Number(m.price) !== Number(l.meal.price)) changes.price.push(l.meal.name)
+        const qty = Math.min(l.qty, left)
+        if (qty < l.qty) changes.clamped.push(l.meal.name)
+        lines.push({ ...l, qty, meal: { ...l.meal, price: m.price, left: m.left, name: m.name } })
+      }
+      if (changes.price.length || changes.removed.length || changes.clamped.length || lines.some((l, i) => l.meal.left !== cart.lines[i]?.meal.left)) {
+        setCart(lines.length ? { vendorId: cart.vendorId, lines } : EMPTY)
+      }
+      return changes
+    },
   }), [cart])
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>
 }

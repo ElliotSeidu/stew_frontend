@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, Info, MapPin, ShieldCheck, ShoppingBag, Trash2, Wallet } from 'lucide-react'
@@ -35,7 +35,29 @@ function SafetyList() {
   )
 }
 
+/** Re-read prices and portions left from the server so the tray never shows stale money. */
+function useFreshTray() {
+  const { cart, refresh } = useCart()
+  const toast = useToast()
+  const refreshRef = useRef(refresh)
+  useEffect(() => { refreshRef.current = refresh })
+  const vendorId = cart.vendorId
+  const run = useCallback(async () => {
+    try {
+      const fresh = await api.meals()
+      const ch = refreshRef.current(Array.isArray(fresh) ? fresh : [])
+      if (ch.price.length) toast(`The price of ${ch.price.join(', ')} changed. Your total is updated.`)
+      if (ch.removed.length) toast(`${ch.removed.join(', ')} is no longer available and was taken off your tray.`, 'bad')
+      if (ch.clamped.length) toast(`Only a few portions of ${ch.clamped.join(', ')} are left. We lowered the quantity.`, 'bad')
+      return ch
+    } catch { return null }
+  }, [toast])
+  useEffect(() => { if (vendorId) run() }, [vendorId, run])
+  return run
+}
+
 export function Cart() {
+  useFreshTray()
   const { cart, subtotal, setQty, setNote, clear, vendorName } = useCart()
   const { user } = useAuth()
   if (!cart.lines.length) return <EmptyState icon={ShoppingBag} title="Your tray is empty" text="Add something delicious from a verified student chef." action={<Button to="/app/discover">Browse food</Button>} />
@@ -87,16 +109,18 @@ function closedFor(kitchen, dayId) {
 }
 
 export function Checkout() {
-  const { cart, subtotal, clear, vendorName } = useCart()
+  const refreshTray = useFreshTray()
+  const { cart, subtotal, clear, vendorName, setQty } = useCart()
   const { user } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
   const [safetyOk, setSafetyOk] = useState(false)
-  const [reviewing, setReviewing] = useState(false)
+  // The review step only counts while the tray still adds up to what was reviewed.
+  const [reviewedSubtotal, setReviewedSubtotal] = useState(null)
   const [reviewConfirmed, setReviewConfirmed] = useState(false)
-  const [confirmedTotal, setConfirmedTotal] = useState(null)
   const [policy, setPolicy] = useState(null)
   const [pendingOrder, setPendingOrder] = useState(null)
+  const reviewing = Boolean(pendingOrder) || (reviewedSubtotal !== null && reviewedSubtotal === subtotal)
   const [payStage, setPayStage] = useState(null)
   const allDays = useMemo(() => cookDays(), [])
   const [kitchen, setKitchen] = useState(null)
@@ -126,13 +150,12 @@ export function Checkout() {
   if (!cart.lines.length && !pendingOrder) return <EmptyState icon={ShoppingBag} title="Nothing to check out" action={<Button to="/app/discover">Browse food</Button>} />
 
   const fee = feeFor(subtotal)
-  const total = pendingOrder ? pendingOrder.total : (confirmedTotal ?? (subtotal + fee))
+  const total = pendingOrder ? pendingOrder.total : subtotal + fee
 
   const onSubmit = async (d) => {
     if (!reviewing) {
-      setConfirmedTotal(subtotal + fee)
       setReviewConfirmed(false)
-      setReviewing(true)
+      setReviewedSubtotal(subtotal)
       return
     }
     let createdOrder = pendingOrder
@@ -167,9 +190,8 @@ export function Checkout() {
       setPayStage(null)
       if (e.status === 409 || e.code === 'price_changed') {
         setReviewConfirmed(false)
-        if (typeof e.data?.serverTotal === 'number') {
-          setConfirmedTotal(e.data.serverTotal)
-        }
+        setReviewedSubtotal(null)
+        await refreshTray()
         setError('root', { message: e.message || 'Order details or prices changed. Please review and re-confirm.' })
       } else if (e.code === 'closed') {
         if (createdOrder?.id) {
@@ -179,6 +201,17 @@ export function Checkout() {
         }
         setError('root', { message: 'Payment window was closed. Click the button below to complete your Paystack payment.' })
       } else {
+        // "Only 1 portion(s) of X left." -> say so and lower the quantity to what is left
+        const m = /Only (\d+) portion\(s\) of (.+?) left/i.exec(e.message || '')
+        if (m) {
+          const line = cart.lines.find((l) => l.meal.name === m[2])
+          if (line) setQty(line.meal.id, Number(m[1]))
+          setReviewedSubtotal(null)
+          setReviewConfirmed(false)
+        } else if (e.code === 'too_many_unpaid') {
+          setError('root', { message: 'You have unpaid orders already. Pay or cancel one in Orders first.' })
+          return
+        }
         setError('root', { message: e.message })
       }
     }
@@ -310,7 +343,7 @@ export function Checkout() {
                     : `Pay now with Paystack · ${money(total)}`}
             </Button>
             {!pendingOrder && (
-              <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setReviewing(false)}>
+              <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setReviewedSubtotal(null)}>
                 Back to edit details
               </Button>
             )}
