@@ -229,7 +229,7 @@ type="button"
                   </label>
                 ))}
               </div>
-              <p className="text-[11px] text-ink-3">Based on what kitchens declare. Check with the chef if an allergy is serious.</p>
+              <p className="text-[11px] text-ink-3">Based on what kitchens declare. Dishes whose kitchen listed no allergens still appear here, so check with the chef if an allergy is serious.</p>
             </fieldset>
 
             {/* Campus Hall Filter */}

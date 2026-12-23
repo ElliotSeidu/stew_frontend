@@ -92,7 +92,7 @@ export function Support() {
 
 export function NewCase() {
   const [sp] = useSearchParams()
-  const orders = useAsync(() => api.orders(), [])
+  const orders = useAsync(() => api.orders({ scope: 'customer' }), [])
   const [done, setDone] = useState(null)
   const { register, handleSubmit, watch, setError, formState: { errors, isSubmitting } } = useForm({
     mode: 'onTouched',

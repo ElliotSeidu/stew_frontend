@@ -10,7 +10,7 @@ import {
 import { Badge, Button, Card, Chip, EmptyState, ErrorState, Field, Input, Modal, Price, Stars, Textarea, TruncationNotice } from '../../components/ui'
 import { OrderCardSkeleton } from '../../components/cards'
 import { CANCEL_WINDOW, PICKUP_SLOTS, feeFor, niceDay } from '../../config'
-import { useCart, useToast } from '../../context/Providers'
+import { useAuth, useCart, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { track } from '../../lib/analytics'
 import { useAsync, usePagedList } from '../../lib/hooks'
@@ -143,7 +143,7 @@ export function Orders() {
   const toast = useToast()
   const nav = useNavigate()
   const [cancellingId, setCancellingId] = useState(null)
-  const orders = usePagedList((p) => api.orders(p), (o) => o.id)
+  const orders = usePagedList((p) => api.orders({ ...p, scope: 'customer' }), (o) => o.id)
   // Keep a ref to the latest retry so the polling interval never becomes stale
   const ordersRetryRef = useRef(orders.retry)
   useEffect(() => { ordersRetryRef.current = orders.retry }, [orders.retry])
@@ -173,7 +173,7 @@ export function Orders() {
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-extrabold">Orders</h1>
       <div className="flex gap-2"><Chip active={tab === 'active'} onClick={() => setTab('active')}>Active</Chip><Chip active={tab === 'history'} onClick={() => setTab('history')}>History</Chip></div>
-      {orders.error ? <ErrorState onRetry={orders.retry} /> : orders.loading && !orders.data ? (
+      {orders.error && !orders.data ? <ErrorState onRetry={orders.retry} /> : orders.loading && !orders.data ? (
         <ul className="space-y-3">{[1, 2, 3].map((i) => <OrderCardSkeleton key={i} />)}</ul>
       ) : list.length ? (
         <>
@@ -410,6 +410,7 @@ export function OrderDetail() {
   const nav = useNavigate()
   const cart = useCart()
   const toast = useToast()
+  const { user } = useAuth()
   const { data: o, error, retry } = useAsync(() => api.order(id), [id])
   const [paying, setPaying] = useState(false)
   const [payStage, setPayStage] = useState(null)
@@ -473,6 +474,7 @@ export function OrderDetail() {
     } catch (e) {
       if (e.code !== 'closed') toast(e.message, 'bad')
       else toast('Payment window was closed', 'bad')
+      retry(true) // e.g. "already paid": show the fresh state instead of a stale Pay button
     } finally {
       setPaying(false)
       setPayStage(null)
@@ -509,6 +511,8 @@ export function OrderDetail() {
   const ps = payStatus(o)
   const awaitingPay = ps === 'pending' && !cancelled
   const expText = awaitingPay ? formatTimeLeft(paymentExpiresAt(o), nowTick) : null
+  // A chef who is also a student must not act as the buyer on an order placed with their own kitchen.
+  const ownKitchenOrder = Boolean(user?.vendorId && o.vendorId === user.vendorId)
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
@@ -549,7 +553,7 @@ export function OrderDetail() {
         </div>
       )}
 
-      <CancelBox order={o} onDone={retry} />
+      {!ownKitchenOrder && <CancelBox order={o} onDone={retry} />}
 
       {(ps === 'refund_pending' || ps === 'refunded') && (
         <Card className={ps === 'refunded' ? 'border-ok/40 bg-ok-soft' : o.payment?.refund?.needsAttention ? 'border-bad/40 bg-bad-soft' : 'border-warn/40 bg-warn-soft'}>
@@ -569,7 +573,7 @@ export function OrderDetail() {
         </Card>
       )}
 
-      {ps === 'paid' && !cancelled && <ConfirmCollection order={o} onDone={retry} />}
+      {ps === 'paid' && !cancelled && !ownKitchenOrder && <ConfirmCollection order={o} onDone={retry} />}
       {ps === 'released' && !cancelled && (
         <Card className="space-y-3 border-ok/40 bg-ok-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -694,7 +698,16 @@ export function Review() {
     if (!f) { setPhoto(''); return }
     try { setPhoto(await fileToWideDataUrl(f, 640)) } catch (err) { setPhotoErr(err.message); setPhoto('') }
   }
-  const onSubmit = async (d) => { await api.createReview({ orderId: id, ...d, ...(photo ? { photo } : {}) }); toast('Thanks for your review!'); nav(`/app/orders/${id}`) }
+  const onSubmit = async (d) => {
+    try {
+      await api.createReview({ orderId: id, ...d, ...(photo ? { photo } : {}) })
+    } catch (e) {
+      toast(e.message || 'Could not send your review. Please try again.', 'bad')
+      return
+    }
+    toast('Thanks for your review!')
+    nav(`/app/orders/${id}`)
+  }
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mx-auto max-w-lg space-y-5">
       <h1 className="text-2xl font-extrabold">Rate your meal</h1>

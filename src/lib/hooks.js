@@ -26,7 +26,9 @@ export function useAsync(fn, deps = []) {
       })
   }, deps)
   useEffect(() => { run() }, [run])
-  return { ...s, retry: (silent = true) => run(silent) }
+  // Stable identity (changes only when `run` does) so effects/intervals that depend on it are not reset every render.
+  const retry = useCallback((silent = true) => run(silent), [run])
+  return { ...s, retry }
 }
 
 export function usePagedList(fetcher, getKey = (item) => item?.id) {

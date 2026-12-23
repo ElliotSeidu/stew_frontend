@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { read, write, uid } from '../lib/utils'
+import { releasePushForSignOut } from '../lib/push'
 
 const ThemeCtx = createContext()
 const AuthCtx = createContext()
@@ -116,6 +117,7 @@ function AuthProvider({ children }) {
     const onUnauthorized = () => {
       if (!localStorage.getItem('stew.token') || handling401Ref.current) return
       handling401Ref.current = true
+      releasePushForSignOut(null) // token is already rejected; at least stop this browser's subscription
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
       setUser(null)
       toast('Session expired or account suspended. Please log in again.', 'bad')
@@ -166,6 +168,8 @@ function AuthProvider({ children }) {
     },
     logout: () => {
       // Revoke the server JWT before clearing local storage so the Bearer header is sent
+      const tok = localStorage.getItem('stew.token')
+      releasePushForSignOut(tok)
       api.logout().catch(() => {})
       // Clear all STEW-prefixed storage keys to prevent stale data leakage
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
@@ -173,6 +177,7 @@ function AuthProvider({ children }) {
     },
     deleteAccount: async () => {
       await api.deleteAccount()
+      releasePushForSignOut(null)
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
       setUser(null)
     },
@@ -183,6 +188,13 @@ function AuthProvider({ children }) {
 const EMPTY = { vendorId: null, lines: [] }
 function CartProvider({ children }) {
   const [cart, setCart] = useState(() => read('stew.cart', EMPTY))
+  const uidNow = useContext(AuthCtx)?.user?.id ?? null
+  const lastUid = useRef(uidNow)
+  useEffect(() => {
+    // A different account (or nobody) is now signed in: do not carry the previous person's tray over.
+    if (lastUid.current && lastUid.current !== uidNow) setCart(EMPTY)
+    lastUid.current = uidNow
+  }, [uidNow])
   useEffect(() => write('stew.cart', cart), [cart])
   const value = useMemo(() => ({
     cart,
@@ -225,6 +237,12 @@ function CartProvider({ children }) {
 
 function FavProvider({ children }) {
   const [favs, setFavs] = useState(() => read('stew.favs', []))
+  const uidNow = useContext(AuthCtx)?.user?.id ?? null
+  const lastUid = useRef(uidNow)
+  useEffect(() => {
+    if (lastUid.current && lastUid.current !== uidNow) setFavs([])
+    lastUid.current = uidNow
+  }, [uidNow])
   useEffect(() => write('stew.favs', favs), [favs])
   const value = useMemo(() => ({
     favs,

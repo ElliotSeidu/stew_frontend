@@ -43,6 +43,22 @@ export async function disablePush() {
   localStorage.removeItem('stew.push')
 }
 
+// Called on logout / session expiry / account deletion, BEFORE storage is cleared, so the next person
+// on a shared phone does not receive this account's notifications. Never throws, never blocks.
+export function releasePushForSignOut(token) {
+  try {
+    if (!('serviceWorker' in navigator)) return
+    navigator.serviceWorker.getRegistration()
+      .then((reg) => reg?.pushManager?.getSubscription())
+      .then(async (sub) => {
+        if (!sub) return
+        if (token) { try { await api.unsubscribePush({ endpoint: sub.endpoint }, token) } catch { /* best effort */ } }
+        try { await sub.unsubscribe() } catch { /* best effort */ }
+      })
+      .catch(() => {})
+  } catch { /* best effort */ }
+}
+
 // Used while the app is open in the background (the server push covers a closed app)
 export async function notifyLocal(title, body, url = '/app/orders') {
   if (typeof Notification === 'undefined' || Notification.permission !== 'granted' || localStorage.getItem('stew.push') !== '1') return

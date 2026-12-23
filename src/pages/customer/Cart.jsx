@@ -231,7 +231,7 @@ export function Checkout() {
           <Field label="How can the chef recognise you? (optional)" error={errors.contactNote}>
             <Input maxLength={80} placeholder="e.g. blue backpack, Block B porch" {...register('contactNote', { maxLength: { value: 80, message: 'Too long' } })} />
           </Field>
-          <Field label="Contact phone" error={errors.phone} hint="Shared with the chef for handover only.">
+          <Field label="Contact phone" error={errors.phone} hint="Your phone number is kept private. Use the order chat to arrange pickup.">
             <Input type="tel" invalid={errors.phone} {...register('phone', { required: 'Enter your phone', setValueAs: (v) => v.replace(/\s/g, ''), pattern: { value: CAMPUS.phoneRe, message: 'Enter a valid Ghana mobile number' } })} />
           </Field>
           <Field label="Anything the chef should know? (optional)" error={errors.note}>
