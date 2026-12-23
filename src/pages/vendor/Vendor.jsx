@@ -1255,11 +1255,14 @@ export function VDashboard() {
                                                     size="sm"
                                                     variant="outline"
                                                     onClick={async () => {
-                                                        await api
-                                                            .nudgeCollection(
+                                                        try {
+                                                            await api.nudgeCollection(
                                                                 openOrder.id
-                                                            )
-                                                            .catch(() => {});
+                                                            );
+                                                        } catch (err) {
+                                                            toast(err.message, "bad");
+                                                            return;
+                                                        }
                                                         setQueue((q) =>
                                                             q.map((x) =>
                                                                 x.id ===
@@ -1476,6 +1479,7 @@ function ItemForm({ onSave, item, submitting }) {
             </Field>
             <fieldset className="space-y-1">
                 <legend className="text-sm font-semibold text-ink-2">Contains (allergens)</legend>
+                <p className="text-xs text-ink-3">Tick everything this dish contains. Students use this to stay safe.</p>
                 <div className="grid grid-cols-2 gap-x-2">
                     {ALLERGENS.map(([k, l]) => (
                         <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
@@ -1538,6 +1542,8 @@ export function VMenu() {
     const [editing, setEditing] = useState(null);
     const [saving, setSaving] = useState(false);
     const [mealsMeta, setMealsMeta] = useState(null);
+    const [askRemove, setAskRemove] = useState(null);
+    const [removing, setRemoving] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -1555,12 +1561,16 @@ export function VMenu() {
                 });
         };
         fetchMeals();
-        const t = setInterval(() => {
-            if (document.visibilityState !== "hidden") fetchMeals();
-        }, 6000);
+        // Dish photos travel inside this JSON, so no timer: refresh when the chef comes back to the tab.
+        const onVisible = () => {
+            if (document.visibilityState === "visible") fetchMeals();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        window.addEventListener("focus", onVisible);
         return () => {
             active = false;
-            clearInterval(t);
+            document.removeEventListener("visibilitychange", onVisible);
+            window.removeEventListener("focus", onVisible);
         };
     }, []);
 
@@ -1631,11 +1641,14 @@ export function VMenu() {
                 setDbItems((prev) => [created, ...prev]);
                 toast("Dish published to your menu");
             } else {
+                // Only send stock when the chef actually changed it, so an edit made from a stale form
+                // cannot overwrite portions that sold in the meantime.
+                const origStock = editing.left ?? editing.stock ?? 10;
+                const stockChanged = Number(d.stock) !== Number(origStock);
                 const updated = await api.updateMeal(editing.id, {
                     name: d.name,
                     price: d.price,
-                    stock: d.stock,
-                    left: d.stock,
+                    ...(stockChanged ? { stock: d.stock, left: d.stock } : {}),
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
@@ -1672,12 +1685,16 @@ export function VMenu() {
 
     const removeItem = async (m) => {
         if (m.isDraft) return;
+        setRemoving(true);
         try {
             await api.deleteMeal(m.id);
             setDbItems((prev) => prev.filter((x) => x.id !== m.id));
             toast("Dish removed");
         } catch (err) {
             toast(err.message, "bad");
+        } finally {
+            setRemoving(false);
+            setAskRemove(null);
         }
     };
 
@@ -1777,7 +1794,7 @@ export function VMenu() {
                                             size="sm"
                                             variant="ghost"
                                             className="text-bad"
-                                            onClick={() => removeItem(m)}
+                                            onClick={() => setAskRemove(m)}
                                         >
                                             Remove
                                         </Button>
@@ -1822,6 +1839,18 @@ export function VMenu() {
             >
                 <ItemForm onSave={save} submitting={saving} />
             </Modal>
+            <ConfirmDialog
+                open={!!askRemove}
+                onClose={() => setAskRemove(null)}
+                onConfirm={() => askRemove && removeItem(askRemove)}
+                title={`Remove ${askRemove?.name || "this dish"}?`}
+                confirmLabel="Yes, remove dish"
+                busy={removing}
+            >
+                <p className="text-sm text-ink-2">
+                    It disappears from your menu and students can no longer order it.
+                </p>
+            </ConfirmDialog>
             <Modal
                 open={!!editing}
                 onClose={() => setEditing(null)}
@@ -2023,7 +2052,14 @@ export function VKitchen() {
     });
     const kitchenName = watch("kitchen") || "";
     const cutoffDays = watch("cutoffDays");
-    const [photos, setPhotos] = useState(() => auth.user?.kitchenPhotos || []);
+    const [photos, setPhotosRaw] = useState(() => auth.user?.kitchenPhotos || []);
+    const [photosDirty, setPhotosDirty] = useState(false);
+    // Only a chef's own edit marks the photos dirty; the server copy fills the list when it arrives.
+    const setPhotos = (fn) => { setPhotosDirty(true); setPhotosRaw(fn); };
+    const serverPhotos = auth.user?.kitchenPhotos;
+    useEffect(() => {
+        if (!photosDirty && Array.isArray(serverPhotos)) setPhotosRaw(serverPhotos);
+    }, [serverPhotos, photosDirty]);
     const addPhoto = async (e) => {
         try {
             const f = e.target.files?.[0];
@@ -2064,8 +2100,9 @@ export function VKitchen() {
                 logo: logo || "",
                 cutoffDays: d.cutoffDays === "" ? null : Number(d.cutoffDays),
                 cutoffTime: d.cutoffTime || "18:00",
-                kitchenPhotos: photos,
+                ...(photosDirty ? { kitchenPhotos: photos } : {}),
             });
+            setPhotosDirty(false);
             toast("Kitchen profile saved");
         } catch (err) {
             setError("root", { message: err.message });
@@ -2267,7 +2304,12 @@ export function VSettings() {
 
     const handleDelete = async () => {
         setAskDelete(false);
-        await auth.deleteAccount();
+        try {
+            await auth.deleteAccount();
+        } catch (err) {
+            toast(err.message || "Could not delete your account. Please try again.", "bad");
+            return;
+        }
         toast("Your kitchen account has been deleted");
         nav("/app/signup");
     };
