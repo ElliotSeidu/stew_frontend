@@ -297,8 +297,13 @@ function CodeLogin() {
 export function Login() {
   const auth = useAuth()
   const [mode, setMode] = useState('password')
+  const loc = useLocation()
   if (auth.user && !sessionStorage.getItem('stew.pending')) {
-    return <Navigate to={defaultHomeFor(auth.user)} replace />
+    // Return to the page the visitor first asked for (students only; kitchens and admins go to their own home).
+    const from = loc.state?.from
+    const student = !auth.user.isAdmin && auth.user.accountType !== 'vendor' && !auth.user.isVendor && auth.user.role !== 'vendor'
+    const ok = student && typeof from === 'string' && from.startsWith('/app/') && !from.startsWith('/app/login')
+    return <Navigate to={ok ? from : defaultHomeFor(auth.user)} replace />
   }
   return (
     <Card className="p-6">

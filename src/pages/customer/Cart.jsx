@@ -206,6 +206,7 @@ export function Checkout() {
         if (m) {
           const line = cart.lines.find((l) => l.meal.name === m[2])
           if (line) setQty(line.meal.id, Number(m[1]))
+          toast(e.message, 'bad')
           setReviewedSubtotal(null)
           setReviewConfirmed(false)
         } else if (e.code === 'too_many_unpaid') {

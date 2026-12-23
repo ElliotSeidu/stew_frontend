@@ -387,10 +387,10 @@ export function MealCard({ meal, onAdd, onOpenDetail, className = "" }) {
                         <span className="shrink-0 text-ink-3">New</span>
                     )}
                 </p>
-                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-2">
                     <Price
                         v={meal.price}
-                        className="text-base font-black text-accent"
+                        className="whitespace-nowrap text-base font-black text-accent"
                     />
                     <Button
                         size="sm"
