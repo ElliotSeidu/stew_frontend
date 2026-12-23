@@ -173,6 +173,12 @@ export function Orders() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-extrabold">Orders</h1>
+      {orders.error && orders.data && (
+        <p role="status" className="rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+          Could not refresh just now. Showing your last known orders.{' '}
+          <button type="button" className="font-bold underline" onClick={() => orders.retry(false)}>Try again</button>
+        </p>
+      )}
       <div className="flex gap-2"><Chip active={tab === 'active'} onClick={() => setTab('active')}>Active</Chip><Chip active={tab === 'history'} onClick={() => setTab('history')}>History</Chip></div>
       {orders.error && !orders.data ? <ErrorState onRetry={orders.retry} /> : orders.loading && !orders.data ? (
         <ul className="space-y-3">{[1, 2, 3].map((i) => <OrderCardSkeleton key={i} />)}</ul>
@@ -690,7 +696,10 @@ export function Review() {
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: { rating: 0, tags: [], text: '' } })
   const [photo, setPhoto] = useState('')
   const [photoErr, setPhotoErr] = useState('')
+  if (order.error && !order.data) return <ErrorState message={order.error.message} onRetry={order.retry} />
   if (order.loading && !order.data) return <ReviewSkeleton />
+  if (order.data?.reviewed)
+    return <EmptyState title="You already rated this order" text="Thanks for your review. You can only rate an order once." action={<Button to={`/app/orders/${id}`}>Back to order</Button>} />
   if (order.data && order.data.status !== 'delivered')
     return <EmptyState title="Not ready to review yet" text="You can rate this order once it has been handed over." action={<Button to={`/app/orders/${id}`}>Back to order</Button>} />
   const pickPhoto = async (e) => {

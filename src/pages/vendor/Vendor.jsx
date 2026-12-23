@@ -21,6 +21,7 @@ import {
     Card,
     ConfirmDialog,
     EmptyState,
+    ErrorState,
     Field,
     Food,
     Input,
@@ -35,7 +36,7 @@ import {
 import { OrderCardSkeleton } from "../../components/cards";
 import PushSwitch from "../../components/PushSwitch";
 import { ALLERGENS, DIETS } from "../../lib/tags";
-import { CAMPUS, niceDay, FEE_RATE } from "../../config";
+import { CAMPUS, PICKUP_SLOTS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
 import { useAsync } from "../../lib/hooks";
@@ -61,6 +62,8 @@ const toList = (s) =>
         .split(/[,\n]/)
         .map((x) => x.trim())
         .filter(Boolean);
+
+const pickupSlotLabel = (id) => PICKUP_SLOTS.find((x) => x.id === id)?.label;
 
 // The cached user never holds payout, reference ID or kitchen photos, so a form built from it can be
 // empty. Pages that SAVE those fields wait for a fresh /auth/me/ first and are told when it failed.
@@ -369,6 +372,17 @@ export function Apply() {
             <Button type="submit" className="w-full" loading={isSubmitting}>
                 Open my kitchen
             </Button>
+            <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                    auth.logout();
+                    nav("/app/login");
+                }}
+            >
+                Log out
+            </Button>
         </form>
     );
 }
@@ -668,7 +682,10 @@ function FirstSteps({ approved, open }) {
 export function VDashboard() {
     const auth = useAuth();
     const toast = useToast();
-    const [open, setOpen] = useState(() => auth.user?.kitchenOpen !== false);
+    useFreshProfile(); // a just-approved kitchen must not show a stale cached "Closed"
+    const [openOverride, setOpen] = useState(null);
+    const open = openOverride ?? auth.user?.kitchenOpen !== false;
+    const [loadError, setLoadError] = useState(null);
     const [queue, setQueue] = useState([]);
     const [ordersMeta, setOrdersMeta] = useState(null);
     const [ledgerData, setLedgerData] = useState(null);
@@ -688,6 +705,7 @@ export function VDashboard() {
                 api.orders({ scope: "vendor" }),
                 api.payouts().catch(() => null),
             ]);
+            setLoadError(null);
             setOrdersMeta(raw?._pagination || null);
             if (ledger) setLedgerData(ledger);
             const vendorOrders = (raw || []).map(normalizeVendorOrder);
@@ -780,8 +798,9 @@ export function VDashboard() {
                 }
                 return prev;
             });
-        } catch {
-            // Keep existing queue if offline
+        } catch (err) {
+            // Keep the orders we already have, but say that they may be out of date.
+            setLoadError(err);
         } finally {
             setLoading(false);
         }
@@ -929,9 +948,11 @@ export function VDashboard() {
                         {auth.user?.kitchenName || "Your kitchen"}
                     </h1>
                     <p className="mt-1 text-sm text-ink-2">
-                        {newCount > 0
-                            ? `${newCount} new order${newCount > 1 ? "s" : ""} to accept.`
-                            : "You are up to date."}
+                        {loadError && !queue.length
+                            ? "We could not load your orders."
+                            : newCount > 0
+                              ? `${newCount} new order${newCount > 1 ? "s" : ""} to accept.`
+                              : "You are up to date."}
                         {readyCount > 0
                             ? ` ${readyCount} waiting for pickup.`
                             : ""}
@@ -1003,7 +1024,14 @@ export function VDashboard() {
                 ))}
             </div>
 
-            {loading ? (
+            {loadError && queue.length > 0 && (
+                <p role="status" className="rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+                    Could not refresh your orders just now. What you see may be out of date.
+                </p>
+            )}
+            {loadError && !queue.length && !loading ? (
+                <ErrorState message="Could not load your orders." onRetry={() => loadOrders()} />
+            ) : loading ? (
                 <div role="status" aria-live="polite">
                     <span className="sr-only">Loading your kitchen orders…</span>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-hidden="true">
@@ -1109,6 +1137,7 @@ export function VDashboard() {
                                     <span className="inline-flex items-center gap-1">
                                         <Clock className="h-3.5 w-3.5" />
                                         Pickup {niceDay(o.pickupDay)}
+                                        {o.pickupSlot ? ` · ${pickupSlotLabel(o.pickupSlot)}` : ""}
                                     </span>
                                 </p>
 
@@ -1223,7 +1252,8 @@ export function VDashboard() {
                             <p className="text-ink-2">{openOrder.items}</p>
                             <p className="mt-1 text-xs text-ink-3">
                                 {openOrder.area} · pickup{" "}
-                                {niceDay(openOrder.pickupDay)} ·{" "}
+                                {niceDay(openOrder.pickupDay)}
+                                {openOrder.pickupSlot ? ` (${pickupSlotLabel(openOrder.pickupSlot)})` : ""} ·{" "}
                                 <span className="num">
                                     {money(openOrder.total)}
                                 </span>
@@ -1569,6 +1599,7 @@ export function VMenu() {
     const [saving, setSaving] = useState(false);
     const [mealsMeta, setMealsMeta] = useState(null);
     const [askRemove, setAskRemove] = useState(null);
+    const [menuError, setMenuError] = useState(null);
     const [removing, setRemoving] = useState(false);
 
     useEffect(() => {
@@ -1579,9 +1610,12 @@ export function VMenu() {
                     if (active) {
                         setDbItems(res || []);
                         setMealsMeta(res?._pagination || null);
+                        setMenuError(null);
                     }
                 })
-                .catch(() => {})
+                .catch((err) => {
+                    if (active) setMenuError(err);
+                })
                 .finally(() => {
                     if (active) setLoading(false);
                 });
@@ -1760,7 +1794,9 @@ export function VMenu() {
                 </Button>
             </div>
 
-            {loading ? (
+            {menuError && !dbItems.length ? (
+                <ErrorState message="Could not load your menu." onRetry={() => { setMenuError(null); setLoading(true); api.myMeals().then((r) => { setDbItems(r || []); setMealsMeta(r?._pagination || null); }).catch(setMenuError).finally(() => setLoading(false)); }} />
+            ) : loading ? (
                 <Card className="p-6 text-sm text-ink-3">
                     Loading your menu…
                 </Card>
@@ -1925,6 +1961,14 @@ export function VEarnings() {
     const max = Math.max(0, ...salesByDay.map((s) => s.v));
     const total = Number(ledger.data?.weekTotal ?? 0) || 0;
     const bestDay = max > 0 ? salesByDay.find((s) => s.v === max)?.d : "—";
+
+    if (ledger.error && !ledger.data)
+        return (
+            <div className="space-y-4">
+                <h1 className="text-2xl font-extrabold">Earnings</h1>
+                <ErrorState message="Could not load your earnings." onRetry={ledger.retry} />
+            </div>
+        );
 
     return (
         <div className="space-y-6">

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Download, Heart, LifeBuoy, LogOut, MapPin, Pencil, ShieldCheck, Store, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { Button, Card, Chip, ConfirmDialog, EmptyState, Select, Switch } from '../../components/ui'
+import { Button, Card, Chip, ConfirmDialog, EmptyState, ErrorState, Select, Switch } from '../../components/ui'
 import { MealCard, MealCardSkeleton, VendorCard, VendorCardSkeleton, useTray } from '../../components/cards'
 import { CAMPUS } from '../../config'
 import { useAuth, useFavs, useTheme, useToast } from '../../context/Providers'
@@ -89,7 +89,9 @@ export function Favorites() {
       <h1 className="text-2xl font-extrabold">Favorites</h1>
       <div className="flex gap-2"><Chip active={tab === 'meals'} onClick={() => setTab('meals')}>Meals</Chip><Chip active={tab === 'kitchens'} onClick={() => setTab('kitchens')}>Kitchens</Chip></div>
       {tab === 'meals' ? (
-        meals.loading && !meals.data ? (
+        meals.error && !meals.data ? (
+          <ErrorState message="Could not load your favourite meals." onRetry={meals.retry} />
+        ) : meals.loading && !meals.data ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
               <MealCardSkeleton key={i} />
@@ -101,7 +103,9 @@ export function Favorites() {
           <EmptyState icon={Heart} title="No favorite meals yet" text="Tap the heart on a meal to save it." action={<Button to="/app/discover">Browse food</Button>} />
         )
       ) : (
-        vendors.loading && !vendors.data ? (
+        vendors.error && !vendors.data ? (
+          <ErrorState message="Could not load your favourite kitchens." onRetry={vendors.retry} />
+        ) : vendors.loading && !vendors.data ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
               <VendorCardSkeleton key={i} />

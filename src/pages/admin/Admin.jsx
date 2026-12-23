@@ -31,6 +31,8 @@ export function AOverview() {
     const cases = useAsync(() => api.cases(), []);
     const refundsAttention = useAsync(() => api.adminRefundsAttention(), []);
 
+    const failed = [ledger, orders, vendors, cases].some((x) => x.error && !x.data);
+    const retryAll = () => { ledger.retry(false); orders.retry(false); vendors.retry(false); cases.retry(false); };
     const held = ledger.data?.held ?? 0;
     const [todayStart] = useState(() => {
         const d = new Date();
@@ -78,6 +80,9 @@ export function AOverview() {
                     KPI totals reflect full database counts; open individual tabs to page beyond the first 200 items.
                 </div>
             )}
+            {failed && (
+                <ErrorState message="Could not load some of these numbers." onRetry={retryAll} />
+            )}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
                     ["Orders today", ordersToday],
@@ -87,7 +92,7 @@ export function AOverview() {
                 ].map(([l, v]) => (
                     <Card key={l}>
                         <p className="text-xs text-ink-3">{l}</p>
-                        <p className="num mt-1 text-2xl font-extrabold">{v}</p>
+                        <p className="num mt-1 text-2xl font-extrabold">{failed ? "—" : v}</p>
                     </Card>
                 ))}
             </div>
@@ -98,7 +103,7 @@ export function AOverview() {
                     <div className="h-8 w-36 animate-pulse rounded bg-brand/20" />
                     <div className="h-3 w-3/4 animate-pulse rounded bg-brand/20" />
                 </Card>
-            ) : (
+            ) : ledger.error && !ledger.data ? null : (
                 <Card className="border-brand/40 bg-brand-soft">
                     <p className="text-xs font-semibold text-brand-strong">
                         Held in escrow

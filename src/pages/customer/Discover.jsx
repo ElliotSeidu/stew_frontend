@@ -259,7 +259,9 @@ type="button"
             <p className="text-sm font-semibold text-ink-2" role="status" aria-live="polite">
               {meals.loading && !meals.data
                 ? 'Searching dishes…'
-                : `${results.length} dish${results.length === 1 ? '' : 'es'} available`}
+                : meals.error && !meals.data
+                  ? 'Could not load dishes'
+                  : `${results.length} dish${results.length === 1 ? '' : 'es'} available`}
             </p>
             <div className="flex items-center gap-2">
               {/* Mobile filter toggle */}
