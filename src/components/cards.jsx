@@ -221,6 +221,11 @@ export function MealDetailModal({ meal, open, onClose, onAdd }) {
                             <p className="text-[11px] text-ink-3">Declared by the kitchen. Ask the chef in the order chat if you have a serious allergy.</p>
                         </div>
                     )}
+                    {!(meal.allergens?.length > 0) && (
+                        <p data-testid="no-allergens-listed" className="rounded-xl bg-sunken px-3 py-2 text-xs font-semibold text-ink-2">
+                            No allergens listed by the kitchen. Ask the chef in the order chat if you have an allergy.
+                        </p>
+                    )}
                     {out && !closed && <WaitlistButton mealId={meal.id} />}
 
                     {/* Special notes */}
