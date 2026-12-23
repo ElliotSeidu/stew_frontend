@@ -121,13 +121,11 @@ export function NewCase() {
         <Field label="Which order?" error={errors.orderId}>
           <Select invalid={errors.orderId} {...register('orderId', { required: 'Choose an order' })}>
             <option value="">{orders.loading ? 'Loading orders…' : 'Select an order…'}</option>
-            {/* keep a ?order= link selectable while the list is still loading */}
-            {preselect && !(orders.data || []).some((o) => o.id === preselect) && <option value={preselect}>{preselect}</option>}
-            {(orders.data || []).map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.id} · {o.vendorName}
-              </option>
-            ))}
+            {/* one list, stable keys: a ?order= link stays selected while the real list loads */}
+            {[...new Set([preselect, ...(orders.data || []).map((o) => o.id)].filter(Boolean))].map((id) => {
+              const o = (orders.data || []).find((x) => x.id === id)
+              return <option key={id} value={id}>{o ? `${o.id} · ${o.vendorName}` : id}</option>
+            })}
           </Select>
         </Field>
         {orders.error && !orders.data && (

@@ -144,7 +144,7 @@ test('M3: a failed review submit shows the error and keeps the form', async ({ p
     const j = await res.json()
     await r.fulfill({ response: res, json: { ...j, status: 'delivered' } })
   })
-  await page.route('**/api/vendors/v1/reviews/**', (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 400, json: { errors: { orderId: 'You already reviewed this order.' } } }) : r.continue()))
+  await page.route(/\/api\/reviews\//, (r) => (r.request().method() === 'POST' ? r.fulfill({ status: 400, json: { errors: { orderId: 'You already reviewed this order.' } } }) : r.continue()))
   await page.goto(`/app/orders/${o.id}/review`)
   await page.getByRole("radio", { name: "5 out of 5" }).click()
   await page.getByRole('button', { name: /submit review/i }).click()
@@ -223,7 +223,7 @@ test('landing hero: static first slide under reduced motion; Escape closes the m
 
 test('kitchen page: a 500-letter review word does not widen the page', async ({ page }) => {
   const long = 'W'.repeat(500)
-  await page.route('**/api/reviews/**', (r) => (r.request().method() === 'GET' ? r.fulfill({ json: [{ rating: 5, tags: [], text: long, createdAt: Date.now() }] }) : r.continue()))
+  await page.route(/\/api\/vendors\/v1\/reviews\//, (r) => (r.request().method() === 'GET' ? r.fulfill({ json: [{ rating: 5, tags: [], text: long, createdAt: Date.now() }] }) : r.continue()))
   await loginAs(page, 'customer', '/app/vendors/v1')
   await expect(page.getByText(long.slice(0, 40))).toBeVisible({ timeout: 15000 })
   const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth)
