@@ -58,7 +58,7 @@ export default defineConfig(({ command, mode }) => ({
       filename: 'sw.js',
       registerType: 'autoUpdate',
       includeAssets: ['favicon.svg', 'favicon.ico', 'apple-touch-icon-180x180.png'],
-      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,ico,woff2}'] },
+      injectManifest: { globPatterns: ['**/*.{js,css,html,svg,png,jpg,jpeg,webp,ico,woff2}'], globIgnores: ['foods/**'] },
       manifest: {
         id: '/',
         name: 'STEW – KNUST Campus Food',

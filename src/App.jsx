@@ -102,7 +102,8 @@ class ChunkErrorBoundary extends Component {
 
     handleRetry() {
         resetFailedChunks();
-        this.setState({ hasError: false });
+        // A lazy chunk that failed (e.g. a deploy removed the file) is cached as rejected: only a reload recovers.
+        window.location.reload();
     }
 
     render() {
