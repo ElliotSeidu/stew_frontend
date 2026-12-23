@@ -20,11 +20,20 @@ const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms))
 let serverClockOffsetMs = 0
 export const getServerNowMs = () => Date.now() + serverClockOffsetMs
 
-async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
+function firstErrorText(errors) {
+  if (!errors || typeof errors !== 'object') return ''
+  for (const v of Object.values(errors)) {
+    const t = Array.isArray(v) ? v.find((x) => typeof x === 'string') : v
+    if (typeof t === 'string' && t) return t
+  }
+  return ''
+}
+
+async function http(path, { method = 'GET', body, timeoutMs = 15000, token: tokenOverride } = {}) {
   if (!BASE) {
     throw Object.assign(new Error('Service configuration error: VITE_API_URL is not set.'), { status: 503 })
   }
-  const token = localStorage.getItem('stew.token')
+  const token = tokenOverride || localStorage.getItem('stew.token')
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -50,7 +59,7 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
           })
         )
       }
-      throw Object.assign(new Error(data.detail || data.message || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
+      throw Object.assign(new Error(data.detail || data.message || firstErrorText(data.errors) || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
     }
     const totalHdr = res.headers.get('X-Total-Count')
     if (Array.isArray(data) && totalHdr !== null) {
@@ -199,7 +208,7 @@ const real = {
   adminReferrals: () => http('/admin/referrals/'),
   adminMetrics: () => http('/admin/metrics/'),
   subscribePush: (p) => post('/notifications/subscribe/', p),
-  unsubscribePush: (p) => post('/notifications/unsubscribe/', p),
+  unsubscribePush: (p, token) => post('/notifications/unsubscribe/', p, token ? { token } : {}),
   // anonymous analytics: no auth header, no cookies
   track: (p) => fetch(BASE + '/analytics/events/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true, credentials: 'omit' }),
 }

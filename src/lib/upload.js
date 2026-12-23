@@ -5,7 +5,7 @@
 // but real uploads should POST the file to your API and store a served URL instead --
 // a data URL never leaves the browser, so other students would not see the chef's logo.
 
-export const MAX_UPLOAD_BYTES = 4 * 1024 * 1024 // reject anything silly before reading it
+export const MAX_UPLOAD_BYTES = 15 * 1024 * 1024 // reject anything silly before reading it
 
 /**
  * Read a picked file and return a square, downscaled JPEG data URL.
@@ -17,7 +17,7 @@ export function fileToSquareDataUrl(file, size = 256, quality = 0.82) {
   return new Promise((resolve, reject) => {
     if (!file) return reject(new Error('No file chosen'))
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) return reject(new Error('Please choose a JPEG, PNG, WebP, or GIF image'))
-    if (file.size > MAX_UPLOAD_BYTES) return reject(new Error('That image is too large (max 4 MB)'))
+    if (file.size > MAX_UPLOAD_BYTES) return reject(new Error('That image is too large (max 15 MB)'))
 
     const url = URL.createObjectURL(file)
     const img = new Image()
@@ -51,7 +51,7 @@ export function fileToWideDataUrl(file, width = 640, ratio = 0.625, quality = 0.
   return new Promise((resolve, reject) => {
     if (!file) return reject(new Error('No file chosen'))
     if (!ALLOWED_IMAGE_TYPES.has(file.type)) return reject(new Error('Please choose a JPEG, PNG, WebP, or GIF image'))
-    if (file.size > MAX_UPLOAD_BYTES) return reject(new Error('That image is too large (max 4 MB)'))
+    if (file.size > MAX_UPLOAD_BYTES) return reject(new Error('That image is too large (max 15 MB)'))
 
     const url = URL.createObjectURL(file)
     const img = new Image()
