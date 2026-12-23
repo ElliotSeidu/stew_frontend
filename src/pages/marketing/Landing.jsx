@@ -245,6 +245,8 @@ export default function Landing() {
     const [heroIndex, setHeroIndex] = useState(0);
     const [heroPaused, setHeroPaused] = useState(false);
     const touchX = useRef(0);
+    // Reduced motion: show the first slide statically; the visitor moves between slides by choice only.
+    const [reduceMotion] = useState(() => typeof window !== "undefined" && !!window.matchMedia?.("(prefers-reduced-motion: reduce)").matches);
 
     const count = HERO_SLIDES.length;
     const goToSlide = (i) => setHeroIndex(i);
@@ -361,7 +363,9 @@ export default function Landing() {
                                                 }
                                                 className="absolute inset-y-0 left-0 rounded-full bg-white"
                                                 style={
-                                                    i === heroIndex
+                                                    i === heroIndex && reduceMotion
+                                                        ? { width: "100%" }
+                                                        : i === heroIndex
                                                         ? {
                                                               animation: `stew-hero-bar ${HERO_MS}ms linear forwards`,
                                                               animationPlayState:
@@ -376,7 +380,7 @@ export default function Landing() {
                                                                       : "0%",
                                                           }
                                                 }
-                                                onAnimationEnd={nextSlide}
+                                                onAnimationEnd={reduceMotion ? undefined : nextSlide}
                                             />
                                         </span>
                                     </button>
