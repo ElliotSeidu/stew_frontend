@@ -59,7 +59,7 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000, token: toke
           })
         )
       }
-      throw Object.assign(new Error(data.detail || data.message || firstErrorText(data.errors) || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
+      throw Object.assign(new Error(data.code === 'too_many_unpaid' && !(data.detail || data.message) ? 'You have unpaid orders already. Pay or cancel one first.' : data.detail || data.message || firstErrorText(data.errors) || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
     }
     const totalHdr = res.headers.get('X-Total-Count')
     if (Array.isArray(data) && totalHdr !== null) {
@@ -77,6 +77,7 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000, token: toke
     return data
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('Request timed out. Please check your connection and try again.')
+    if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) throw Object.assign(new Error('You appear to be offline. Check your connection and try again.'), { offline: true })
     throw err
   } finally {
     clearTimeout(timeoutId)
@@ -164,6 +165,7 @@ const real = {
   // --- payout batches: aggregate settlements, not per-order transfers -------
   payoutBatches: (params) => http('/payouts/batches/' + qsPage(params)),
   createPayoutBatch: () => post('/payouts/batches/'),
+  payoutPreview: () => http('/admin/payouts/preview/'),
 
   createCase: (p) => post('/support/cases/', p),
   cases: (params) => http('/support/cases/' + qsPage(params)),
@@ -734,6 +736,7 @@ const mock = {
   async adminRefundsAttention() { return { results: [], count: 0 } },
 
   // ---- payout batches: aggregate, do not transfer per order (project.md §16.5) ----
+  async payoutPreview() { return { rows: [], total: 0 } },
   async payoutBatches() { await wait(150); return read('stew.payoutBatches', []) },
   async createPayoutBatch() {
     await wait(700)

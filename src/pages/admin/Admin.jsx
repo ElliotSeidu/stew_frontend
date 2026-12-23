@@ -4,6 +4,7 @@ import {
     Badge,
     Button,
     Card,
+    ConfirmDialog,
     EmptyState,
     Field,
     Input,
@@ -157,6 +158,7 @@ export function AVendors() {
     const pending = allVendors.filter((v) => v.active === false);
     const activeList = allVendors.filter((v) => v.active !== false);
 
+    const [suspendTarget, setSuspendTarget] = useState(null);
     const toggleVendor = async (vendor, active) => {
         if (active) {
             setVerificationMethod("in_person");
@@ -164,6 +166,12 @@ export function AVendors() {
             setApproveTarget(vendor);
             return;
         }
+        setSuspendTarget(vendor);
+    };
+    const confirmSuspend = async () => {
+        const vendor = suspendTarget;
+        setSuspendTarget(null);
+        if (!vendor) return;
         try {
             await api.updateAdminVendor(vendor.id, { active: false });
             toast("Vendor suspended", "bad");
@@ -319,6 +327,15 @@ export function AVendors() {
                 loadingMore={vendors.loadingMore}
                 label="vendors"
             />
+            <ConfirmDialog
+                open={!!suspendTarget}
+                onClose={() => setSuspendTarget(null)}
+                onConfirm={confirmSuspend}
+                title={`Suspend ${suspendTarget?.name || "this kitchen"}?`}
+                confirmLabel="Yes, suspend"
+            >
+                <p className="text-sm text-ink-2">The kitchen disappears from Discover and cannot take new orders until you approve it again.</p>
+            </ConfirmDialog>
             <Modal
                 open={!!approveTarget}
                 onClose={() => setApproveTarget(null)}
@@ -354,7 +371,7 @@ export function AVendors() {
                             onChange={(e) =>
                                 setVerificationNote(e.target.value)
                             }
-                            placeholder="e.g. Met at Legon Hall kitchen"
+                            placeholder="e.g. Visited the kitchen on campus"
                             maxLength={500}
                         />
                     </Field>
@@ -593,6 +610,7 @@ export function AOrders() {
 export function ADisputes() {
     const toast = useToast();
     const cases = useAsync(() => api.cases(), []);
+    const [askRefund, setAskRefund] = useState(null);
     const [resolvingCode, setResolvingCode] = useState(null);
     const resolvingRef = useRef(new Set());
 
@@ -624,6 +642,15 @@ export function ADisputes() {
     return (
         <div className="space-y-4">
             <h1 className="text-2xl font-extrabold">Disputes</h1>
+            <ConfirmDialog
+                open={!!askRefund}
+                onClose={() => setAskRefund(null)}
+                onConfirm={() => { const d = askRefund; setAskRefund(null); close(d.code, "refund", "Refund issued"); }}
+                title="Refund this student?"
+                confirmLabel="Yes, refund"
+            >
+                <p className="text-sm text-ink-2">The student is refunded through Paystack and the case is closed. This cannot be undone.</p>
+            </ConfirmDialog>
             {cases.error ? (
                 <ErrorState onRetry={cases.retry} />
             ) : list.length ? (
@@ -658,7 +685,7 @@ export function ADisputes() {
                                     size="sm"
                                     disabled={resolvingCode === d.code}
                                     loading={resolvingCode === d.code}
-                                    onClick={() => close(d.code, "refund", "Refund issued")}
+                                    onClick={() => setAskRefund(d)}
                                 >
                                     Refund
                                 </Button>
@@ -707,8 +734,8 @@ export function AModeration() {
             <div>
                 <h1 className="text-2xl font-extrabold">Review moderation</h1>
                 <p className="mt-1 text-xs text-ink-3">
-                    ADM-005: Verified customer reviews require moderation before
-                    appearing publicly.
+                    Verified customer reviews are checked before they appear
+                    publicly.
                 </p>
             </div>
 
@@ -832,8 +859,8 @@ export function ACompliance() {
             <div>
                 <h1 className="text-2xl font-extrabold">Vendor compliance</h1>
                 <p className="mt-1 text-xs text-ink-3">
-                    ADM-007: FDA Food Hygiene permit records and campus kitchen
-                    safety permits.
+                    Food hygiene permit records and campus kitchen safety
+                    permits.
                 </p>
             </div>
 
@@ -912,15 +939,21 @@ export function APayouts() {
     const toast = useToast();
     const ledger = useAsync(() => api.payouts(), []);
     const batches = useAsync(() => api.payoutBatches(), []);
+    const preview = useAsync(() => api.payoutPreview(), []);
     const [busy, setBusy] = useState(false);
+    const [askBatch, setAskBatch] = useState(false);
+    const owed = Array.isArray(preview.data) ? preview.data : preview.data?.rows || [];
+    const owedTotal = preview.data?.total ?? owed.reduce((s, r) => s + Number(r.amount || 0), 0);
 
     const createBatch = async () => {
+        setAskBatch(false);
         setBusy(true);
         try {
             const res = await api.createPayoutBatch();
             toast(`Payout batch ${res.id} created for ${money(res.amount)}`);
             ledger.retry();
             batches.retry();
+            preview.retry();
         } catch (e) {
             toast(e.message, "bad");
         } finally {
@@ -939,16 +972,56 @@ export function APayouts() {
                         Settlements & Payouts
                     </h1>
                     <p className="mt-1 text-xs text-ink-3">
-                        §16.5: Batch settlements are aggregated rather than
-                        dispatched per order.
+                        Payouts are grouped into batches rather than sent per
+                        order.
                     </p>
                 </div>
-                <Button size="sm" loading={busy} onClick={createBatch}>
+                <Button size="sm" loading={busy} onClick={() => setAskBatch(true)}>
                     Create payout batch
                 </Button>
             </div>
 
-            {ledger.loading && !ledger.data ? (
+            <ConfirmDialog
+                open={askBatch}
+                onClose={() => setAskBatch(false)}
+                onConfirm={createBatch}
+                title="Create this payout batch?"
+                confirmLabel="Yes, create batch"
+            >
+                <p className="text-sm text-ink-2">
+                    This records {money(owedTotal)} as paid out to {owed.length} kitchen{owed.length === 1 ? "" : "s"}. Make the MoMo transfers first; this cannot be undone.
+                </p>
+            </ConfirmDialog>
+
+            <section aria-labelledby="owed-heading">
+                <h2 id="owed-heading" className="mb-2 text-lg font-extrabold">Who is owed what</h2>
+                {preview.error && !preview.data ? (
+                    <ErrorState message={preview.error.message} onRetry={preview.retry} />
+                ) : preview.loading && !preview.data ? (
+                    <Card className="h-20 animate-pulse" />
+                ) : owed.length ? (
+                    <Card className="p-0">
+                        <ul className="divide-y divide-line text-sm">
+                            {owed.map((r, i) => (
+                                <li key={r.kitchen || i} className="flex flex-wrap items-center justify-between gap-2 p-3">
+                                    <span className="min-w-0">
+                                        <span className="block font-bold">{r.kitchen}</span>
+                                        <span className="block text-xs text-ink-3">{r.payoutNumber || "No payout number"} · {r.orders} order{r.orders === 1 ? "" : "s"}</span>
+                                    </span>
+                                    <span className="num font-extrabold">{money(r.amount)}</span>
+                                </li>
+                            ))}
+                        </ul>
+                        <p className="flex justify-between border-t border-line p-3 text-sm font-bold"><span>Total owed</span><span className="num">{money(owedTotal)}</span></p>
+                    </Card>
+                ) : (
+                    <p className="text-sm text-ink-3">Nothing is waiting to be paid out.</p>
+                )}
+            </section>
+
+            {ledger.error && !ledger.data ? (
+                <ErrorState message={ledger.error.message} onRetry={ledger.retry} />
+            ) : ledger.loading && !ledger.data ? (
                 <div className="grid gap-3 sm:grid-cols-2">
                     <Card className="border-brand/40 bg-brand-soft space-y-2">
                         <div className="h-4 w-36 animate-pulse rounded bg-brand/20" />
@@ -992,7 +1065,9 @@ export function APayouts() {
 
             <section>
                 <h2 className="mb-3 text-lg font-extrabold">Payout Batches</h2>
-                {batches.loading && !batches.data ? (
+                {batches.error && !batches.data ? (
+                    <ErrorState message={batches.error.message} onRetry={batches.retry} />
+                ) : batches.loading && !batches.data ? (
                     <ul className="space-y-3">
                         {[1, 2].map((i) => (
                             <li key={i} className="rounded-2xl border border-line bg-surface p-4 flex flex-wrap items-center justify-between gap-3">
@@ -1030,7 +1105,7 @@ export function APayouts() {
                                     <span className="num font-extrabold text-base">
                                         {money(b.amount)}
                                     </span>
-                                    <Badge tone="ok">{b.status}</Badge>
+                                    <Badge tone="ok">Recorded as paid</Badge>
                                 </div>
                             </li>
                         ))}
@@ -1056,8 +1131,8 @@ export function AAudit() {
             <div>
                 <h1 className="text-2xl font-extrabold">Audit trail</h1>
                 <p className="mt-1 text-xs text-ink-3">
-                    project.md §42: Append-only log of all financial, order, and
-                    moderation actions.
+                    A permanent log of all financial, order, and moderation
+                    actions.
                 </p>
             </div>
 
@@ -1123,7 +1198,13 @@ export function AUsers() {
     const users = usePagedList((p) => api.adminUsers(p), (u) => u.id);
     const list = users.data || [];
 
+    const [suspendUser, setSuspendUser] = useState(null);
     const toggleActive = async (u, nextActive) => {
+        if (!nextActive && !suspendUser) {
+            setSuspendUser(u);
+            return;
+        }
+        setSuspendUser(null);
         try {
             await api.updateAdminUser(u.id, { active: nextActive });
             toast(
@@ -1139,6 +1220,15 @@ export function AUsers() {
     return (
         <div className="space-y-4">
             <h1 className="text-2xl font-extrabold">Users</h1>
+            <ConfirmDialog
+                open={!!suspendUser}
+                onClose={() => setSuspendUser(null)}
+                onConfirm={() => toggleActive(suspendUser, false)}
+                title={`Suspend ${suspendUser?.name || "this user"}?`}
+                confirmLabel="Yes, suspend"
+            >
+                <p className="text-sm text-ink-2">They are signed out and cannot use STEW until you activate the account again.</p>
+            </ConfirmDialog>
             {users.error ? (
                 <ErrorState onRetry={users.retry} />
             ) : list.length ? (

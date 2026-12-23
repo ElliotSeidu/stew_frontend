@@ -246,3 +246,7 @@ dialog.stew-dialog::backdrop {
     .stack-table td { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: 0.35rem 0 !important; text-align: right; }
     .stack-table td::before { content: attr(data-label); flex-shrink: 0; font-size: 0.75rem; font-weight: 600; color: var(--ink-3); text-align: left; }
 }
+
+/* Long unbroken strings (pasted links, one-word chat spam) must wrap instead of stretching the layout. */
+main :where(p, h1, h2, h3, h4, li, dd, dt, em, blockquote) { overflow-wrap: anywhere; }
+main :where(li, section, article, form, details) { min-width: 0; }

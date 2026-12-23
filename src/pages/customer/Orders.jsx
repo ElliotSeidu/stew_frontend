@@ -20,6 +20,7 @@ import { payForOrder, settlePendingPayment } from '../../lib/payments'
 import { money, timeAgo } from '../../lib/utils'
 
 const LABEL = { preparing: 'Cooking in progress', ready: 'Ready for pickup', delivered: 'Collected', cancelled: 'Cancelled' }
+const statusLabel = (o) => (o.status === 'preparing' && (!o.prepStage || o.prepStage === 'accepted') ? 'Paid, waiting for the kitchen' : LABEL[o.status])
 const TONE = { preparing: 'warn', ready: 'ok', delivered: 'mute', cancelled: 'bad' }
 const MSG = {
   shopping: 'Your chef is buying ingredients',
@@ -188,7 +189,7 @@ export function Orders() {
                     <span className="num text-sm font-bold">{o.id}</span>
                     <span className="flex gap-1">
                       <Badge tone={PAY_TONE[payStatus(o)]}>{PAY_LABEL[payStatus(o)]}</Badge>
-                      {!awaitingPay && <Badge tone={TONE[o.status]}>{LABEL[o.status]}</Badge>}
+                      {!awaitingPay && <Badge tone={TONE[o.status]}>{statusLabel(o)}</Badge>}
                     </span>
                   </div>
                   <p className="mt-1 font-bold">{o.vendorName}</p>
@@ -518,7 +519,7 @@ export function OrderDetail() {
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">Order <span className="num">{o.id}</span></h1>
-        <span className="flex gap-1"><Badge tone={PAY_TONE[ps]}>{PAY_LABEL[ps]}</Badge>{!awaitingPay && <Badge tone={TONE[o.status]}>{LABEL[o.status]}</Badge>}</span>
+        <span className="flex gap-1"><Badge tone={PAY_TONE[ps]}>{PAY_LABEL[ps]}</Badge>{!awaitingPay && <Badge tone={TONE[o.status]}>{statusLabel(o)}</Badge>}</span>
       </div>
 
       {awaitingPay && (
@@ -620,7 +621,7 @@ export function OrderDetail() {
         </ul>        <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="num">{money(o.subtotal ?? o.total)}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-2">STEW service fee (5%)</dt><dd className="num">{money(o.fee ?? feeFor(o.subtotal ?? o.total))}</dd></div>
-          <div className="flex justify-between font-bold"><dt>Total paid</dt><dd className="num">{money(o.total)}</dd></div>
+          <div className="flex justify-between font-bold"><dt>{payStatus(o) === 'pending' || o.status === 'cancelled' ? 'Total' : 'Total paid'}</dt><dd className="num">{money(o.total)}</dd></div>
         </dl>
         <p className="mt-3 text-xs text-ink-3">Coming from: {o.area || o.hall}{o.contactNote ? ` · ${o.contactNote}` : ''}</p>
         {o.payment?.reference && <p className="mt-1 text-xs text-ink-3">Payment reference: <span className="num">{o.payment.reference}</span></p>}

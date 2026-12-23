@@ -100,7 +100,7 @@ export default function VendorPage() {
                 <span className="text-xs font-semibold text-ink-3">No ratings yet</span>
               )}
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-2">
-                <Clock className="h-3.5 w-3.5 text-brand-strong" />~{v.prep} min prep
+                <Clock className="h-3.5 w-3.5 text-brand-strong" />~{v.prep} {v.prep === 1 ? 'day' : 'days'} to cook a batch
               </span>
             </div>
             {v.bio && <p className="mt-3 text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{v.bio}</p>}

@@ -80,12 +80,11 @@ test('H5: saving the kitchen profile keeps kitchen photos the chef did not touch
     await expect(page.getByText('Kitchen profile saved')).toBeVisible()
     const me = await api('/auth/me/', { token: vend.token })
     expect(me.data.kitchenPhotos?.length).toBe(1)
-    // and a save made before /auth/me/ ever answered must not wipe them either
+    // if the fresh profile cannot be loaded, Save stays off so nothing can be wiped
     await page.route('**/api/auth/me/', (r) => (r.request().method() === 'GET' ? r.abort() : r.continue()))
     await page.goto('/app/vendor/kitchen')
-    await page.getByLabel(/about your pot/i).first().fill('Second save without a fresh profile ' + Date.now())
-    await page.getByRole('button', { name: /save kitchen profile/i }).click()
-    await expect(page.getByText('Kitchen profile saved')).toBeVisible()
+    await expect(page.getByRole('button', { name: /save kitchen profile/i })).toBeDisabled()
+    await expect(page.getByText(/saving is switched off/i)).toBeVisible()
     expect((await api('/auth/me/', { token: vend.token })).data.kitchenPhotos?.length).toBe(1)
   } finally {
     await api('/auth/me/', { method: 'PATCH', token: vend.token, body: { kitchenPhotos: [] } })
@@ -149,6 +148,16 @@ test('M3: a failed review submit shows the error and keeps the form', async ({ p
   await page.getByRole('button', { name: /submit review/i }).click()
   await expect(page.getByText('You already reviewed this order.')).toBeVisible({ timeout: 10000 })
   await expect(page.getByRole('button', { name: /submit review/i })).toBeVisible()
+})
+
+test('toasts show above an open dialog; admin payouts lists who is owed what', async ({ page }) => {
+  await loginAs(page, 'admin', '/app/admin/payouts')
+  await expect(page.getByRole('heading', { name: 'Who is owed what' })).toBeVisible({ timeout: 20000 })
+  await page.getByRole('button', { name: /create payout batch/i }).click()
+  await expect(page.getByRole('heading', { name: /create this payout batch/i })).toBeVisible()
+  await page.getByRole('button', { name: /go back/i }).click()
+  // the toast region is a top-layer popover so it is never hidden behind a modal
+  expect(await page.evaluate(() => document.querySelector('[popover]')?.matches(':popover-open'))).toBe(true)
 })
 
 test('M1: sign-out drops the push subscription (needs a real service worker and push service)', async () => {

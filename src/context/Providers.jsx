@@ -38,6 +38,16 @@ function ThemeProvider({ children }) {
 
 function ToastProvider({ children }) {
   const [list, setList] = useState([])
+  const boxRef = useRef(null)
+  // A manual popover lives in the top layer, so toasts show above an open modal <dialog>.
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el || typeof el.showPopover !== 'function') return
+    try {
+      if (el.matches(':popover-open')) el.hidePopover()
+      el.showPopover() // stays open (empty and click-through) so the live region keeps announcing
+    } catch { /* top-layer toasts are a progressive enhancement */ }
+  }, [list])
   const toast = useCallback((msg, tone = 'ok') => {
     const id = uid()
     setList((l) => [...l, { id, msg, tone }])
@@ -46,7 +56,7 @@ function ToastProvider({ children }) {
   return (
     <ToastCtx.Provider value={toast}>
       {children}
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
+      <div ref={boxRef} popover="manual" role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] top-auto z-[60] m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent px-4 py-0 md:bottom-6">
         {list.map((t) => (
           <div key={t.id} className={`max-w-md rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${t.tone === 'bad' ? 'bg-bad text-on-solid' : 'bg-ink text-canvas'}`}>
             <span className="sr-only">{t.tone === 'bad' ? 'Problem: ' : ''}</span>{t.msg}
@@ -187,7 +197,10 @@ function AuthProvider({ children }) {
 
 const EMPTY = { vendorId: null, lines: [] }
 function CartProvider({ children }) {
-  const [cart, setCart] = useState(() => read('stew.cart', EMPTY))
+  const [cart, setCart] = useState(() => {
+    const c = read('stew.cart', EMPTY)
+    return c && Array.isArray(c.lines) && c.lines.every((l) => l && l.meal && typeof l.qty === 'number') ? c : EMPTY
+  })
   const uidNow = useContext(AuthCtx)?.user?.id ?? null
   const lastUid = useRef(uidNow)
   useEffect(() => {
@@ -240,7 +253,7 @@ function CartProvider({ children }) {
 }
 
 function FavProvider({ children }) {
-  const [favs, setFavs] = useState(() => read('stew.favs', []))
+  const [favs, setFavs] = useState(() => { const f = read('stew.favs', []); return Array.isArray(f) ? f : [] })
   const uidNow = useContext(AuthCtx)?.user?.id ?? null
   const lastUid = useRef(uidNow)
   useEffect(() => {

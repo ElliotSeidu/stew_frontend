@@ -62,6 +62,29 @@ const toList = (s) =>
         .map((x) => x.trim())
         .filter(Boolean);
 
+// The cached user never holds payout, reference ID or kitchen photos, so a form built from it can be
+// empty. Pages that SAVE those fields wait for a fresh /auth/me/ first and are told when it failed.
+function useFreshProfile() {
+    const auth = useAuth();
+    const updateRef = useRef(auth.updateUser);
+    useEffect(() => {
+        updateRef.current = auth.updateUser;
+    });
+    const [state, setState] = useState({ loaded: false, error: false, user: null });
+    const load = useCallback(() => {
+        api.me()
+            .then((u) => {
+                const clean = updateRef.current(u);
+                setState({ loaded: true, error: false, user: clean });
+            })
+            .catch(() => setState((s) => ({ ...s, error: true })));
+    }, []);
+    useEffect(() => {
+        load();
+    }, [load]);
+    return { ...state, reload: load };
+}
+
 export function Apply() {
     const [logo, setLogo] = useState(authUserLogo);
     const auth = useAuth();
@@ -74,6 +97,7 @@ export function Apply() {
         register,
         handleSubmit,
         setError,
+        clearErrors,
         watch,
         formState: { errors, isSubmitting },
     } = useForm({
@@ -172,6 +196,7 @@ export function Apply() {
                             className={fileCls}
                             onChange={async (e) => {
                                 try {
+                                    clearErrors("logo");
                                     const f = e.target.files?.[0];
                                     if (!f) {
                                         setLogo(null);
@@ -179,6 +204,7 @@ export function Apply() {
                                     }
                                     setLogo(await fileToSquareDataUrl(f, 256));
                                 } catch (err) {
+                                    setLogo(null);
                                     setError("logo", { message: err.message });
                                 }
                             }}
@@ -1950,8 +1976,8 @@ export function VEarnings() {
                         <p className="mt-1 text-xs text-ink-2">
                             {ledger.data?.releasedCount || 0} collected order
                             {(ledger.data?.releasedCount || 0) === 1 ? "" : "s"}{" "}
-                            confirmed by the student. Paid out to your MoMo
-                            number.
+                            confirmed by the student. Released money is paid to your MoMo
+                            number in the next payout.
                         </p>
                     </Card>
                 </div>
@@ -2001,20 +2027,22 @@ export function VEarnings() {
                     {salesByDay.map((s) => (
                         <div
                             key={s.d}
-                            className="flex min-w-0 flex-1 flex-col items-center gap-1"
+                            className="flex h-full min-w-0 flex-1 flex-col items-center gap-1"
                         >
                             <span className="num hidden text-[11px] text-ink-3 sm:inline">
                                 {s.v > 0 ? money(s.v) : "0"}
                             </span>
-                            <div
-                                className="w-full rounded-t-lg bg-brand transition-all"
-                                style={{
-                                    height:
-                                        max > 0
-                                            ? `${Math.max(4, (s.v / max) * 100)}%`
-                                            : "4px",
-                                }}
-                            />
+                            <div className="flex min-h-0 w-full flex-1 items-end">
+                                <div
+                                    className="w-full rounded-t-lg bg-brand transition-all"
+                                    style={{
+                                        height:
+                                            max > 0
+                                                ? `${Math.max(4, (s.v / max) * 100)}%`
+                                                : "4px",
+                                    }}
+                                />
+                            </div>
                             <span className="text-xs font-semibold text-ink-2">
                                 {s.d}
                             </span>
@@ -2032,11 +2060,14 @@ export function VKitchen() {
     const auth = useAuth();
     const [logo, setLogo] = useState(auth.user?.logo || null);
     const [busy, setBusy] = useState(false);
+    const fresh = useFreshProfile();
     const {
         register,
         handleSubmit,
         watch,
         setError,
+        clearErrors,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm({
         defaultValues: {
@@ -2052,6 +2083,21 @@ export function VKitchen() {
     });
     const kitchenName = watch("kitchen") || "";
     const cutoffDays = watch("cutoffDays");
+    const freshUser = fresh.user;
+    useEffect(() => {
+        if (!freshUser) return;
+        reset({
+            kitchen: freshUser.kitchenName || "",
+            sells: (freshUser.sells || []).join(", "),
+            hall: freshUser.area || freshUser.hall || CAMPUS.areas[0],
+            bio: freshUser.bio || "",
+            prep: freshUser.prep || 6,
+            payout: freshUser.payout || "",
+            cutoffDays: freshUser.cutoffDays ?? "",
+            cutoffTime: freshUser.cutoffTime || "18:00",
+        });
+        setLogo(freshUser.logo || null);
+    }, [freshUser, reset]);
     const [photos, setPhotosRaw] = useState(() => auth.user?.kitchenPhotos || []);
     const [photosDirty, setPhotosDirty] = useState(false);
     // Only a chef's own edit marks the photos dirty; the server copy fills the list when it arrives.
@@ -2062,6 +2108,7 @@ export function VKitchen() {
     }, [serverPhotos, photosDirty]);
     const addPhoto = async (e) => {
         try {
+            clearErrors("root");
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
@@ -2079,6 +2126,7 @@ export function VKitchen() {
         try {
             const f = e.target.files?.[0];
             if (!f) return;
+            clearErrors("root");
             setBusy(true);
             setLogo(await fileToSquareDataUrl(f, 256));
         } catch (err) {
@@ -2275,7 +2323,15 @@ export function VKitchen() {
                     {errors.root.message}
                 </p>
             )}
-            <Button type="submit" loading={isSubmitting}>
+            {fresh.error && (
+                <p role="alert" className="rounded-lg bg-warn-soft p-3 text-sm font-medium text-warn">
+                    We could not load your saved kitchen details, so saving is switched off to protect them.{" "}
+                    <button type="button" className="font-bold underline" onClick={fresh.reload}>
+                        Try again
+                    </button>
+                </p>
+            )}
+            <Button type="submit" loading={isSubmitting} disabled={!fresh.loaded}>
                 Save kitchen profile
             </Button>
         </form>
@@ -2289,12 +2345,18 @@ export function VSettings() {
     const nav = useNavigate();
     const [askDelete, setAskDelete] = useState(false);
     const [askLogout, setAskLogout] = useState(false);
+    const fresh = useFreshProfile();
     const {
         register,
         handleSubmit,
         setError,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm({ defaultValues: { payout: auth.user?.payout || "" } });
+    const freshPayout = fresh.user?.payout;
+    useEffect(() => {
+        if (fresh.user) reset({ payout: freshPayout || "" });
+    }, [fresh.user, freshPayout, reset]);
 
     const handleLogout = () => {
         setAskLogout(false);
@@ -2360,7 +2422,15 @@ export function VSettings() {
                         text="Get told the moment a paid order lands, and on pickup day."
                     />
                 </Card>
-                <Button type="submit" loading={isSubmitting}>
+                {fresh.error && (
+                    <p role="alert" className="rounded-lg bg-warn-soft p-3 text-sm font-medium text-warn">
+                        We could not load your saved payout number, so saving is switched off.{" "}
+                        <button type="button" className="font-bold underline" onClick={fresh.reload}>
+                            Try again
+                        </button>
+                    </p>
+                )}
+                <Button type="submit" loading={isSubmitting} disabled={!fresh.loaded}>
                     Save changes
                 </Button>
             </form>

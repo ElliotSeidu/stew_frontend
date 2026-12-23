@@ -207,7 +207,7 @@ export function Account() {
         title="Log out of STEW?"
         confirmLabel="Yes, log out"
       >
-        <p className="text-sm text-ink-2">You will need your email and password to get back in. Anything in your tray stays on this device.</p>
+        <p className="text-sm text-ink-2">You will need your email and password to get back in. Your tray and favourites are cleared when you log out.</p>
       </ConfirmDialog>
 
       <ConfirmDialog
