@@ -47,7 +47,8 @@ export async function apiLogin(role) {
 /** Clear RateLimitBucket (and failed-login events) on the LOCAL sqlite DB. */
 export function clearRateLimits() {
   const be = process.env.STEW_BACKEND_DIR
-  const py = path.join(be, 'venv', 'Scripts', 'python.exe')
+  // STEW_PYTHON lets isolated test stacks (backend copies without their own venv) reuse one interpreter.
+  const py = process.env.STEW_PYTHON || path.join(be, 'venv', 'Scripts', 'python.exe')
   const code = 'from api.models import RateLimitBucket as R; print(R.objects.all().delete()[0])'
   const r = spawnSync(py, ['manage.py', 'shell', '-c', code], {
     cwd: be,

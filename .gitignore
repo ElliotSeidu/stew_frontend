@@ -34,3 +34,6 @@ playwright-report/
 e2e/docs/
 e2e/test-results/
 e2e/playwright-report/
+
+# scratch specs written by parallel test agents
+e2e/swarm-*/
