@@ -506,10 +506,28 @@ export function OrderDetail() {
   }
 
   const reorder = async () => {
-    const meals = await api.meals()
-    const lines = o.lines.map((l) => ({ meal: meals.find((m) => m.id === l.mealId), qty: l.qty, note: l.note || '' })).filter((l) => l.meal)
+    let meals
+    try { meals = await api.meals() } catch (e) { toast(e.message, 'bad'); return }
+    const lines = []
+    const gone = []
+    const lowered = []
+    for (const l of o.lines) {
+      const meal = meals.find((m) => m.id === l.mealId)
+      const left = meal && typeof meal.left === 'number' ? meal.left : Infinity
+      if (!meal || meal.on === false || left <= 0) { gone.push(l.name); continue }
+      if (l.qty > left) lowered.push(l.name)
+      lines.push({ meal, qty: Math.min(l.qty, left), note: l.note || '' })
+    }
+    if (!lines.length) {
+      toast(`${gone.join(', ') || 'These dishes'} sold out or no longer on the menu. Nothing was added to your tray.`, 'bad')
+      return
+    }
     cart.load(lines)
-    toast('Items added to your tray')
+    if (gone.length || lowered.length) {
+      toast(`Added what is available. ${gone.length ? `${gone.join(', ')} is sold out. ` : ''}${lowered.length ? `Fewer portions of ${lowered.join(', ')} are left.` : ''}`.trim(), 'bad')
+    } else {
+      toast('Items added to your tray')
+    }
     nav('/app/cart')
   }
   if (error && !o) return <ErrorState message={error.message} onRetry={retry} />

@@ -79,7 +79,7 @@ function LocationCard() {
 export function Favorites() {
   const { favs } = useFavs()
   const [tab, setTab] = useState('meals')
-  const { add, modal } = useTray()
+  const { add, openDetail, modal } = useTray()
   const meals = useAsync(() => api.meals(), [])
   const vendors = useAsync(() => api.vendors(), [])
   const m = (meals.data || []).filter((x) => favs.includes('m:' + x.id))
@@ -98,7 +98,7 @@ export function Favorites() {
             ))}
           </div>
         ) : m.length ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{m.map((x) => <MealCard key={x.id} meal={x} onAdd={add} />)}</div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{m.map((x) => <MealCard key={x.id} meal={x} onAdd={add} onOpenDetail={openDetail} />)}</div>
         ) : (
           <EmptyState icon={Heart} title="No favorite meals yet" text="Tap the heart on a meal to save it." action={<Button to="/app/discover">Browse food</Button>} />
         )

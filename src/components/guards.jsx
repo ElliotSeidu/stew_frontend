@@ -30,7 +30,7 @@ export function Protected({ roles, children }) {
     const loc = useLocation();
     if (!user)
         return (
-            <Navigate to="/app/login" state={{ from: loc.pathname }} replace />
+            <Navigate to="/app/login" state={{ from: loc.pathname + (loc.search || "") }} replace />
         );
     if (
         roles?.includes("vendor") &&

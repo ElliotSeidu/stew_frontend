@@ -229,7 +229,7 @@ export function Checkout() {
           <h2 className="flex items-center gap-2 font-bold"><CalendarClock className="h-4 w-4 text-brand-strong" />Pickup day</h2>
           <p className="rounded-lg bg-sunken p-3 text-xs text-ink-2">
             <Info className="mr-1 inline h-3.5 w-3.5" />
-            Your chef needs about a week to shop for ingredients and cook the pot. You will follow the progress in the app.
+            Your chef shops and cooks towards the day you pick, between 2 and 7 days ahead. You will follow the progress in the app.
           </p>
           <Field label="Which day will you collect?" error={errors.pickupDay}>
             <Select invalid={errors.pickupDay} {...register('pickupDay', { required: 'Choose a pickup day' })}>

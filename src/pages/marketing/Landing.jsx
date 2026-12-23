@@ -56,7 +56,7 @@ const FEATURES = [
     {
         icon: Flame,
         t: "Soups, stews and swallows",
-        d: "Your chef needs about a week to shop and cook a proper pot. Pick your collection day at checkout.",
+        d: "Your chef shops and cooks towards the day you pick, 2 to 7 days ahead. Choose your collection day at checkout.",
     },
     {
         icon: BadgeCheck,
@@ -96,7 +96,7 @@ const FAQ = [
     ],
     [
         "How do I pay?",
-        "With Mobile Money (MTN MoMo, Telecel Cash or AT Money). You approve the payment on your phone.",
+        "With Mobile Money (MTN MoMo, Telecel Cash or AT Money) or a card, through Paystack. You approve the payment on your phone.",
     ],
     [
         "What if my order is wrong or missing something?",
@@ -165,7 +165,7 @@ const HERO_SLIDES = [
             </>
         ),
         sub: "Approve the prompt on MTN MoMo, Telecel Cash or AT Money, then pick your collection day at checkout. Prices shown in GH¢ before you confirm.",
-        points: ["Mobile Money only", "Pickup locations", "Clear GH¢ pricing"],
+        points: ["Mobile Money or card", "Pickup locations", "Clear GH¢ pricing"],
         cta: { label: "See how it works", href: "#how" },
         cta2: { label: "View coverage", href: "#halls" },
     },
@@ -184,7 +184,7 @@ const HERO_SLIDES = [
             "Live order queue",
             "Payouts to MoMo",
         ],
-        cta: { label: "Become a vendor", to: "/app/signup" },
+        cta: { label: "Start selling on STEW", to: "/app/signup" },
         cta2: { label: "How selling works", href: "#chefs" },
     },
 ];
@@ -598,7 +598,7 @@ export default function Landing() {
                                 </li>
                                 <li>
                                     <strong className="text-ink">2.</strong>{" "}
-                                    Open Account and choose “Become a vendor”.
+                                    Open Account and choose “Start selling on STEW”.
                                 </li>
                                 <li>
                                     <strong className="text-ink">3.</strong>{" "}
