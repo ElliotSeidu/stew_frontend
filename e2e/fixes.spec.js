@@ -169,11 +169,12 @@ test('H1: fee and total match the server rule (HALF_UP on whole pesewas) for eve
   for (const v of [2.9, 20.7, 42.3, 47.3, 80.3, 90.3, 95.3]) {
     expect(Math.round(feeFor(v) * 100)).toBe(serverFee(Math.round(v * 100)))
   }
+  const bad = []
   for (let p = 1; p <= 20000; p++) {
     const sub = p / 100
-    expect(Math.round(feeFor(sub) * 100), `fee for ${sub}`).toBe(serverFee(p))
-    expect(Math.round(totalFor(sub) * 100), `total for ${sub}`).toBe(p + serverFee(p))
+    if (Math.round(feeFor(sub) * 100) !== serverFee(p) || Math.round(totalFor(sub) * 100) !== p + serverFee(p)) bad.push(sub)
   }
+  expect(bad).toEqual([])
 })
 
 test('H2: payout batch is blocked when the amount changed while the dialog was open', async ({ page }) => {
@@ -203,11 +204,13 @@ test('H2: the create button is disabled when the payout preview failed', async (
 })
 
 test('L3: an unreachable server is not reported as the user being offline', async ({ page }) => {
-  const cust = await freshCustomer('l3')
-  await useSession(page, cust, null)
-  await page.route(/\/api\/meals\//, (r) => r.abort())
-  await page.goto('/app/discover')
+  await page.route(/\/api\/auth\/login\//, (r) => r.abort())
+  await page.goto('/app/login')
+  await page.locator('input[name="email"]').fill('someone@st.knust.edu.gh')
+  await page.locator('input[name="password"]').fill('whatever-123')
+  await page.getByRole('button', { name: /log in/i }).first().click()
   await expect(page.getByText(/could not reach stew/i).first()).toBeVisible({ timeout: 15000 })
+  await expect(page.getByText(/appear to be offline/i)).toHaveCount(0)
 })
 
 const norm = (t) => String(t).replace(/\u00A0/g, ' ')
