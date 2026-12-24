@@ -8,7 +8,7 @@ import { Providers } from "./context/Providers";
 import { registerSW } from "virtual:pwa-register";
 
 // The service worker updates silently; our own guarded listener below decides when a reload is safe.
-registerSW({ immediate: true, onNeedRefresh() {}, onOfflineReady() {} });
+registerSW({ immediate: true, onNeedReload() {}, onNeedRefresh() {}, onOfflineReady() {} });
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>
