@@ -50,9 +50,8 @@ export const MOMO = [
 
 // STEW takes a platform fee on every order. It is ADDED ON TOP of the menu price,
 // so the student pays it and the chef still receives the full menu price.
-export const FEE_RATE = 0.05;
-export const feeFor = (subtotal) =>
-    Math.round(Number(subtotal) * FEE_RATE * 100) / 100;
+export { FEE_RATE } from './fee.js';
+export { toPesewas, feeFor, totalFor } from './fee.js'
 
 export const CANCEL_WINDOW = 120; // seconds a student can cancel after ordering
 

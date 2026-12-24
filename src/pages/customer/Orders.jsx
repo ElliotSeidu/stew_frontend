@@ -507,24 +507,26 @@ export function OrderDetail() {
 
   const reorder = async () => {
     let meals
-    try { meals = await api.meals() } catch (e) { toast(e.message, 'bad'); return }
+    try { meals = await api.meals({ limit: 500 }) } catch (e) { toast(e.message, 'bad'); return }
     const lines = []
     const gone = []
+    const unknown = []
     const lowered = []
     for (const l of o.lines) {
       const meal = meals.find((m) => m.id === l.mealId)
       const left = meal && typeof meal.left === 'number' ? meal.left : Infinity
+      if (!meal && meals._pagination?.truncated) { unknown.push(l.name); continue }
       if (!meal || meal.on === false || left <= 0) { gone.push(l.name); continue }
       if (l.qty > left) lowered.push(l.name)
       lines.push({ meal, qty: Math.min(l.qty, left), note: l.note || '' })
     }
     if (!lines.length) {
-      toast(`${gone.join(', ') || 'These dishes'} sold out or no longer on the menu. Nothing was added to your tray.`, 'bad')
+      toast(unknown.length && !gone.length ? `Could not check ${unknown.join(', ')}. Add it from the kitchen page.` : `${gone.join(', ') || 'These dishes'} sold out or no longer on the menu. Nothing was added to your tray.`, 'bad')
       return
     }
     cart.load(lines)
-    if (gone.length || lowered.length) {
-      toast(`Added what is available. ${gone.length ? `${gone.join(', ')} is sold out. ` : ''}${lowered.length ? `Fewer portions of ${lowered.join(', ')} are left.` : ''}`.trim(), 'bad')
+    if (gone.length || lowered.length || unknown.length) {
+      toast(`Added what is available. ${unknown.length ? `Could not check ${unknown.join(', ')}; add it from the kitchen page. ` : ''}${gone.length ? `${gone.join(', ')} is sold out. ` : ''}${lowered.length ? `Fewer portions of ${lowered.join(', ')} are left.` : ''}`.trim(), 'bad')
     } else {
       toast('Items added to your tray')
     }

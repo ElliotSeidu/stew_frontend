@@ -130,10 +130,12 @@ function AuthProvider({ children }) {
     const onUnauthorized = () => {
       if (!localStorage.getItem('stew.token') || handling401Ref.current) return
       handling401Ref.current = true
+      let hadTray = false
+      try { hadTray = (JSON.parse(localStorage.getItem('stew.cart') || '{}')?.lines || []).length > 0 } catch { hadTray = false }
       releasePushForSignOut(null) // token is already rejected; at least stop this browser's subscription
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
       setUser(null)
-      toast('Session expired or account suspended. Please log in again.', 'bad')
+      toast(`Session expired or account suspended. Please log in again.${hadTray ? ' Your tray was cleared.' : ''}`, 'bad')
       setTimeout(() => { handling401Ref.current = false }, 1500)
     }
     window.addEventListener('stew:unauthorized', onUnauthorized)
@@ -219,7 +221,7 @@ function CartProvider({ children }) {
   const value = useMemo(() => ({
     cart,
     count: cart.lines.reduce((s, l) => s + l.qty, 0),
-    subtotal: cart.lines.reduce((s, l) => s + l.qty * l.meal.price, 0),
+    subtotal: cart.lines.reduce((s, l) => s + l.qty * Math.round(Number(l.meal.price) * 100), 0) / 100,
     vendorName: cart.lines[0]?.meal.vendorName,
     add: (meal, qty = 1, note = '') => {
       if (cart.vendorId && cart.vendorId !== meal.vendorId) return 'conflict'
@@ -259,6 +261,8 @@ function CartProvider({ children }) {
       const lines = []
       for (const l of cart.lines) {
         const m = byId.get(l.meal.id)
+        // A truncated list may simply not contain this dish: keep the line rather than guess it is gone.
+        if (!m && fresh._pagination?.truncated) { lines.push(l); continue }
         const left = m && typeof m.left === 'number' ? m.left : Infinity
         if (!m || m.on === false || left <= 0) { changes.removed.push(l.meal.name); continue }
         if (Number(m.price) !== Number(l.meal.price)) changes.price.push(l.meal.name)

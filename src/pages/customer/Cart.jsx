@@ -3,7 +3,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, Info, MapPin, ShieldCheck, ShoppingBag, Trash2, Wallet } from 'lucide-react'
 import { Button, Card, EmptyState, Field, Food, Input, Price, Qty, Select } from '../../components/ui'
-import { CAMPUS, MOMO, PICKUP_SLOTS, SAFETY_POINTS, cookDays, feeFor } from '../../config'
+import { CAMPUS, MOMO, PICKUP_SLOTS, SAFETY_POINTS, cookDays, feeFor, totalFor } from '../../config'
 import { useAuth, useCart, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { track } from '../../lib/analytics'
@@ -18,7 +18,7 @@ export function Summary({ subtotal }) {
     <Card className="space-y-2 bg-sunken text-sm">
       <div className="flex justify-between"><span className="text-ink-2">Subtotal</span><span className="num font-semibold">{money(subtotal)}</span></div>
       <div className="flex justify-between"><span className="text-ink-2">STEW service fee (5%)</span><span className="num font-semibold">{money(fee)}</span></div>
-      <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-bold">Total to pay</span><Price v={subtotal + fee} className="text-lg" /></div>
+      <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-bold">Total to pay</span><Price v={totalFor(subtotal)} className="text-lg" /></div>
       <p className="pt-1 text-xs text-ink-3">Paid in the app, and held by STEW until you confirm you collected your food. The chef receives the full menu price — the 5% fee is added on top, not taken from them.</p>
     </Card>
   )
@@ -44,7 +44,7 @@ function useFreshTray() {
   const vendorId = cart.vendorId
   const run = useCallback(async () => {
     try {
-      const fresh = await api.meals()
+      const fresh = await api.meals({ limit: 500 })
       const ch = refreshRef.current(Array.isArray(fresh) ? fresh : [])
       if (ch.price.length) toast(`The price of ${ch.price.join(', ')} changed. Your total is updated.`)
       if (ch.removed.length) toast(`${ch.removed.join(', ')} is no longer available and was taken off your tray.`, 'bad')
@@ -110,7 +110,7 @@ function closedFor(kitchen, dayId) {
 
 export function Checkout() {
   const refreshTray = useFreshTray()
-  const { cart, subtotal, clear, vendorName, setQty } = useCart()
+  const { cart, subtotal, clear, vendorName } = useCart()
   const { user } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
@@ -120,6 +120,8 @@ export function Checkout() {
   const [reviewConfirmed, setReviewConfirmed] = useState(false)
   const [policy, setPolicy] = useState(null)
   const [pendingOrder, setPendingOrder] = useState(null)
+  // If the server keeps quoting a different total for the same tray, its figure wins (it is what is charged).
+  const [adopted, setAdopted] = useState(null)
   const reviewing = Boolean(pendingOrder) || (reviewedSubtotal !== null && reviewedSubtotal === subtotal)
   const [payStage, setPayStage] = useState(null)
   const allDays = useMemo(() => cookDays(), [])
@@ -149,8 +151,7 @@ export function Checkout() {
   }, [days, getValues, setValue])
   if (!cart.lines.length && !pendingOrder) return <EmptyState icon={ShoppingBag} title="Nothing to check out" action={<Button to="/app/discover">Browse food</Button>} />
 
-  const fee = feeFor(subtotal)
-  const total = pendingOrder ? pendingOrder.total : subtotal + fee
+  const total = pendingOrder ? pendingOrder.total : adopted && adopted.subtotal === subtotal ? adopted.total : totalFor(subtotal)
 
   const onSubmit = async (d) => {
     if (!reviewing) {
@@ -191,7 +192,9 @@ export function Checkout() {
       if (e.status === 409 || e.code === 'price_changed') {
         setReviewConfirmed(false)
         setReviewedSubtotal(null)
-        await refreshTray()
+        const ch = await refreshTray()
+        const unchanged = !ch || (!ch.price.length && !ch.removed.length && !ch.clamped.length)
+        if (unchanged && typeof e.data?.serverTotal === 'number') setAdopted({ subtotal, total: e.data.serverTotal })
         setError('root', { message: e.message || 'Order details or prices changed. Please review and re-confirm.' })
       } else if (e.code === 'closed') {
         if (createdOrder?.id) {
@@ -201,14 +204,13 @@ export function Checkout() {
         }
         setError('root', { message: 'Payment window was closed. Click the button below to complete your Paystack payment.' })
       } else {
-        // "Only 1 portion(s) of X left." -> say so and lower the quantity to what is left
-        const m = /Only (\d+) portion\(s\) of (.+?) left/i.exec(e.message || '')
-        if (m) {
-          const line = cart.lines.find((l) => l.meal.name === m[2])
-          if (line) setQty(line.meal.id, Number(m[1]))
-          toast(e.message, 'bad')
+        // Stock or availability failed before any order existed: re-read the stock and fix the tray.
+        const stockProblem = !createdOrder?.id && (e.fields?.lines || e.fields?.items || /portion|no longer available/i.test(e.message || ''))
+        if (stockProblem) {
+          await refreshTray()
           setReviewedSubtotal(null)
           setReviewConfirmed(false)
+          toast(e.message, 'bad')
         } else if (e.code === 'too_many_unpaid') {
           setError('root', { message: 'You have unpaid orders already. Pay or cancel one in Orders first.' })
           return
