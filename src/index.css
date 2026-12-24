@@ -248,5 +248,7 @@ dialog.stew-dialog::backdrop {
 }
 
 /* Long unbroken strings (pasted links, one-word chat spam) must wrap instead of stretching the layout. */
-main :where(p, h1, h2, h3, h4, li, dd, dt, em, blockquote) { overflow-wrap: anywhere; }
-main :where(li, section, article, form, details) { min-width: 0; }
+@layer base {
+  main :where(p, h1, h2, h3, h4, li, dd, dt, em, blockquote) { overflow-wrap: anywhere; }
+  main :where(li, section, article, form, details) { min-width: 0; }
+}

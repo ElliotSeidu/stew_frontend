@@ -74,13 +74,25 @@ function useFreshProfile() {
         updateRef.current = auth.updateUser;
     });
     const [state, setState] = useState({ loaded: false, error: false, user: null });
+    const aliveRef = useRef(true);
+    useEffect(() => {
+        aliveRef.current = true;
+        return () => {
+            aliveRef.current = false;
+        };
+    }, []);
     const load = useCallback(() => {
+        const tokenAtStart = localStorage.getItem("stew.token");
         api.me()
             .then((u) => {
+                // Signed out or switched account while the request was in flight: drop the answer.
+                if (!aliveRef.current || localStorage.getItem("stew.token") !== tokenAtStart) return;
                 const clean = updateRef.current(u);
                 setState({ loaded: true, error: false, user: clean });
             })
-            .catch(() => setState((s) => ({ ...s, error: true })));
+            .catch(() => {
+                if (aliveRef.current) setState((s) => ({ ...s, error: true }));
+            });
     }, []);
     useEffect(() => {
         load();
@@ -2238,13 +2250,14 @@ export function VKitchen() {
                                 aria-label="Kitchen logo photo"
                                 className={fileCls}
                                 onChange={pickLogo}
-                                disabled={busy}
+                                disabled={busy || !fresh.loaded}
                             />
                             {logo && (
                                 <Button
                                     size="sm"
                                     variant="outline"
                                     onClick={() => setLogo(null)}
+                                    disabled={!fresh.loaded}
                                 >
                                     Remove logo
                                 </Button>
@@ -2347,7 +2360,7 @@ export function VKitchen() {
                         {photos.map((p, i) => (
                             <li key={i} className="relative">
                                 <img src={p} alt={`Kitchen photo ${i + 1}`} width="320" height="240" className="aspect-[4/3] w-full rounded-xl object-cover" />
-                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`}>
+                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`} disabled={!fresh.loaded}>
                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </Button>
                             </li>
@@ -2355,7 +2368,7 @@ export function VKitchen() {
                     </ul>
                 )}
                 {photos.length < 4 && (
-                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy} />
+                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy || !fresh.loaded} />
                 )}
             </Card>
 

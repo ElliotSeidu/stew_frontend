@@ -7,7 +7,8 @@ import App from "./App";
 import { Providers } from "./context/Providers";
 import { registerSW } from "virtual:pwa-register";
 
-registerSW({ immediate: true });
+// The service worker updates silently; our own guarded listener below decides when a reload is safe.
+registerSW({ immediate: true, onNeedRefresh() {}, onOfflineReady() {} });
 
 createRoot(document.getElementById("root")).render(
     <StrictMode>
@@ -24,7 +25,7 @@ createRoot(document.getElementById("root")).render(
 // Also never yank the page away mid-signup, verification or payment; the new worker applies on next navigation.
 if ("serviceWorker" in navigator) {
     const hadController = !!navigator.serviceWorker.controller;
-    const busyPath = () => /^\/app\/(signup|verify|checkout)(\/|$)|^\/app\/orders\/[^/]+\/pay(\/|$)/.test(window.location.pathname);
+    const busyPath = () => /^\/app\/(signup|verify|checkout)(\/|$)|^\/app\/orders\/[^/]+(\/|$)/.test(window.location.pathname);
     let reloading = false;
     navigator.serviceWorker.addEventListener("controllerchange", () => {
         if (reloading || !hadController || busyPath()) return;
