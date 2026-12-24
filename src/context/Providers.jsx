@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import { read, write, uid } from '../lib/utils'
+import { releasePushForSignOut } from '../lib/push'
 
 const ThemeCtx = createContext()
 const AuthCtx = createContext()
@@ -37,6 +38,16 @@ function ThemeProvider({ children }) {
 
 function ToastProvider({ children }) {
   const [list, setList] = useState([])
+  const boxRef = useRef(null)
+  // A manual popover lives in the top layer, so toasts show above an open modal <dialog>.
+  useEffect(() => {
+    const el = boxRef.current
+    if (!el || typeof el.showPopover !== 'function') return
+    try {
+      if (el.matches(':popover-open')) el.hidePopover()
+      el.showPopover() // stays open (empty and click-through) so the live region keeps announcing
+    } catch { /* top-layer toasts are a progressive enhancement */ }
+  }, [list])
   const toast = useCallback((msg, tone = 'ok') => {
     const id = uid()
     setList((l) => [...l, { id, msg, tone }])
@@ -45,7 +56,7 @@ function ToastProvider({ children }) {
   return (
     <ToastCtx.Provider value={toast}>
       {children}
-      <div role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] z-[60] flex flex-col items-center gap-2 px-4 md:bottom-6">
+      <div ref={boxRef} popover="manual" role="status" aria-live="polite" className="pointer-events-none fixed inset-x-0 bottom-[calc(5.5rem+env(safe-area-inset-bottom))] top-auto z-[60] m-0 flex h-auto w-auto flex-col items-center gap-2 overflow-visible border-0 bg-transparent px-4 py-0 md:bottom-6">
         {list.map((t) => (
           <div key={t.id} className={`max-w-md rounded-xl px-4 py-3 text-sm font-semibold shadow-lg ${t.tone === 'bad' ? 'bg-bad text-on-solid' : 'bg-ink text-canvas'}`}>
             <span className="sr-only">{t.tone === 'bad' ? 'Problem: ' : ''}</span>{t.msg}
@@ -104,8 +115,11 @@ function AuthProvider({ children }) {
   const toast = useToast()
   const handling401Ref = useRef(false)
   useEffect(() => {
-    if (localStorage.getItem('stew.token')) {
+    const tokenAtStart = localStorage.getItem('stew.token')
+    if (tokenAtStart) {
       api.me().then((u) => {
+        // A slow answer for a session that has since been replaced (another sign-in) must not overwrite it.
+        if (localStorage.getItem('stew.token') !== tokenAtStart) return
         const clean = sanitizeCachedUser(u)
         setUser(clean)
         write('stew.me', forStorage(clean))
@@ -116,9 +130,12 @@ function AuthProvider({ children }) {
     const onUnauthorized = () => {
       if (!localStorage.getItem('stew.token') || handling401Ref.current) return
       handling401Ref.current = true
+      let hadTray = false
+      try { hadTray = (JSON.parse(localStorage.getItem('stew.cart') || '{}')?.lines || []).length > 0 } catch { hadTray = false }
+      releasePushForSignOut(null) // token is already rejected; at least stop this browser's subscription
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
       setUser(null)
-      toast('Session expired or account suspended. Please log in again.', 'bad')
+      toast(`Session expired or account suspended. Please log in again.${hadTray ? ' Your tray was cleared.' : ''}`, 'bad')
       setTimeout(() => { handling401Ref.current = false }, 1500)
     }
     window.addEventListener('stew:unauthorized', onUnauthorized)
@@ -166,6 +183,8 @@ function AuthProvider({ children }) {
     },
     logout: () => {
       // Revoke the server JWT before clearing local storage so the Bearer header is sent
+      const tok = localStorage.getItem('stew.token')
+      releasePushForSignOut(tok)
       api.logout().catch(() => {})
       // Clear all STEW-prefixed storage keys to prevent stale data leakage
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
@@ -173,6 +192,7 @@ function AuthProvider({ children }) {
     },
     deleteAccount: async () => {
       await api.deleteAccount()
+      releasePushForSignOut(null)
       Object.keys(localStorage).filter((k) => k.startsWith('stew.')).forEach((k) => localStorage.removeItem(k))
       setUser(null)
     },
@@ -182,12 +202,26 @@ function AuthProvider({ children }) {
 
 const EMPTY = { vendorId: null, lines: [] }
 function CartProvider({ children }) {
-  const [cart, setCart] = useState(() => read('stew.cart', EMPTY))
-  useEffect(() => write('stew.cart', cart), [cart])
+  const [cart, setCart] = useState(() => {
+    const c = read('stew.cart', EMPTY)
+    return c && Array.isArray(c.lines) && c.lines.every((l) => l && l.meal && typeof l.qty === 'number') ? c : EMPTY
+  })
+  const uidNow = useContext(AuthCtx)?.user?.id ?? null
+  const lastUid = useRef(uidNow)
+  useEffect(() => {
+    // A different account (or nobody) is now signed in: do not carry the previous person's tray over.
+    if (lastUid.current && lastUid.current !== uidNow) setCart(EMPTY)
+    lastUid.current = uidNow
+  }, [uidNow])
+  useEffect(() => {
+    // Do not re-create the key after logout wiped storage just to store an empty tray.
+    if (!cart.lines.length && localStorage.getItem('stew.cart') === null) return
+    write('stew.cart', cart)
+  }, [cart])
   const value = useMemo(() => ({
     cart,
     count: cart.lines.reduce((s, l) => s + l.qty, 0),
-    subtotal: cart.lines.reduce((s, l) => s + l.qty * l.meal.price, 0),
+    subtotal: cart.lines.reduce((s, l) => s + l.qty * Math.round(Number(l.meal.price) * 100), 0) / 100,
     vendorName: cart.lines[0]?.meal.vendorName,
     add: (meal, qty = 1, note = '') => {
       if (cart.vendorId && cart.vendorId !== meal.vendorId) return 'conflict'
@@ -219,13 +253,44 @@ function CartProvider({ children }) {
     }),
     setNote: (id, note) => setCart((c) => ({ ...c, lines: c.lines.map((l) => (l.meal.id === id ? { ...l, note } : l)) })),
     clear: () => setCart(EMPTY),
+    // Bring tray lines in line with the server: current price and portions left. Quantities are clamped
+    // to what is left and sold-out lines are dropped. Returns what changed so the page can say so.
+    refresh: (fresh) => {
+      const byId = new Map(fresh.map((m) => [m.id, m]))
+      const changes = { price: [], removed: [], clamped: [] }
+      const lines = []
+      for (const l of cart.lines) {
+        const m = byId.get(l.meal.id)
+        // A truncated list may simply not contain this dish: keep the line rather than guess it is gone.
+        if (!m && fresh._pagination?.truncated) { lines.push(l); continue }
+        const left = m && typeof m.left === 'number' ? m.left : Infinity
+        if (!m || m.on === false || left <= 0) { changes.removed.push(l.meal.name); continue }
+        if (Number(m.price) !== Number(l.meal.price)) changes.price.push(l.meal.name)
+        const qty = Math.min(l.qty, left)
+        if (qty < l.qty) changes.clamped.push(l.meal.name)
+        lines.push({ ...l, qty, meal: { ...l.meal, price: m.price, left: m.left, name: m.name } })
+      }
+      if (changes.price.length || changes.removed.length || changes.clamped.length || lines.some((l, i) => l.meal.left !== cart.lines[i]?.meal.left)) {
+        setCart(lines.length ? { vendorId: cart.vendorId, lines } : EMPTY)
+      }
+      return changes
+    },
   }), [cart])
   return <CartCtx.Provider value={value}>{children}</CartCtx.Provider>
 }
 
 function FavProvider({ children }) {
-  const [favs, setFavs] = useState(() => read('stew.favs', []))
-  useEffect(() => write('stew.favs', favs), [favs])
+  const [favs, setFavs] = useState(() => { const f = read('stew.favs', []); return Array.isArray(f) ? f : [] })
+  const uidNow = useContext(AuthCtx)?.user?.id ?? null
+  const lastUid = useRef(uidNow)
+  useEffect(() => {
+    if (lastUid.current && lastUid.current !== uidNow) setFavs([])
+    lastUid.current = uidNow
+  }, [uidNow])
+  useEffect(() => {
+    if (!favs.length && localStorage.getItem('stew.favs') === null) return
+    write('stew.favs', favs)
+  }, [favs])
   const value = useMemo(() => ({
     favs,
     isFav: (k) => favs.includes(k),

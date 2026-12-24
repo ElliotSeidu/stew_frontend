@@ -21,6 +21,7 @@ import {
     Card,
     ConfirmDialog,
     EmptyState,
+    ErrorState,
     Field,
     Food,
     Input,
@@ -35,7 +36,7 @@ import {
 import { OrderCardSkeleton } from "../../components/cards";
 import PushSwitch from "../../components/PushSwitch";
 import { ALLERGENS, DIETS } from "../../lib/tags";
-import { CAMPUS, niceDay, FEE_RATE } from "../../config";
+import { CAMPUS, PICKUP_SLOTS, niceDay, FEE_RATE } from "../../config";
 import { useAuth, useToast } from "../../context/Providers";
 import { api, getServerNowMs } from "../../lib/api";
 import { useAsync } from "../../lib/hooks";
@@ -62,6 +63,43 @@ const toList = (s) =>
         .map((x) => x.trim())
         .filter(Boolean);
 
+const pickupSlotLabel = (id) => PICKUP_SLOTS.find((x) => x.id === id)?.label;
+
+// The cached user never holds payout, reference ID or kitchen photos, so a form built from it can be
+// empty. Pages that SAVE those fields wait for a fresh /auth/me/ first and are told when it failed.
+function useFreshProfile() {
+    const auth = useAuth();
+    const updateRef = useRef(auth.updateUser);
+    useEffect(() => {
+        updateRef.current = auth.updateUser;
+    });
+    const [state, setState] = useState({ loaded: false, error: false, user: null });
+    const aliveRef = useRef(true);
+    useEffect(() => {
+        aliveRef.current = true;
+        return () => {
+            aliveRef.current = false;
+        };
+    }, []);
+    const load = useCallback(() => {
+        const tokenAtStart = localStorage.getItem("stew.token");
+        api.me()
+            .then((u) => {
+                // Signed out or switched account while the request was in flight: drop the answer.
+                if (!aliveRef.current || localStorage.getItem("stew.token") !== tokenAtStart) return;
+                const clean = updateRef.current(u);
+                setState({ loaded: true, error: false, user: clean });
+            })
+            .catch(() => {
+                if (aliveRef.current) setState((s) => ({ ...s, error: true }));
+            });
+    }, []);
+    useEffect(() => {
+        load();
+    }, [load]);
+    return { ...state, reload: load };
+}
+
 export function Apply() {
     const [logo, setLogo] = useState(authUserLogo);
     const auth = useAuth();
@@ -74,6 +112,7 @@ export function Apply() {
         register,
         handleSubmit,
         setError,
+        clearErrors,
         watch,
         formState: { errors, isSubmitting },
     } = useForm({
@@ -172,6 +211,7 @@ export function Apply() {
                             className={fileCls}
                             onChange={async (e) => {
                                 try {
+                                    clearErrors("logo");
                                     const f = e.target.files?.[0];
                                     if (!f) {
                                         setLogo(null);
@@ -179,6 +219,7 @@ export function Apply() {
                                     }
                                     setLogo(await fileToSquareDataUrl(f, 256));
                                 } catch (err) {
+                                    setLogo(null);
                                     setError("logo", { message: err.message });
                                 }
                             }}
@@ -342,6 +383,17 @@ export function Apply() {
             )}
             <Button type="submit" className="w-full" loading={isSubmitting}>
                 Open my kitchen
+            </Button>
+            <Button
+                type="button"
+                variant="outline"
+                className="w-full"
+                onClick={() => {
+                    auth.logout();
+                    nav("/app/login");
+                }}
+            >
+                Log out
             </Button>
         </form>
     );
@@ -642,7 +694,10 @@ function FirstSteps({ approved, open }) {
 export function VDashboard() {
     const auth = useAuth();
     const toast = useToast();
-    const [open, setOpen] = useState(() => auth.user?.kitchenOpen !== false);
+    useFreshProfile(); // a just-approved kitchen must not show a stale cached "Closed"
+    const [openOverride, setOpen] = useState(null);
+    const open = openOverride ?? auth.user?.kitchenOpen !== false;
+    const [loadError, setLoadError] = useState(null);
     const [queue, setQueue] = useState([]);
     const [ordersMeta, setOrdersMeta] = useState(null);
     const [ledgerData, setLedgerData] = useState(null);
@@ -662,6 +717,7 @@ export function VDashboard() {
                 api.orders({ scope: "vendor" }),
                 api.payouts().catch(() => null),
             ]);
+            setLoadError(null);
             setOrdersMeta(raw?._pagination || null);
             if (ledger) setLedgerData(ledger);
             const vendorOrders = (raw || []).map(normalizeVendorOrder);
@@ -754,8 +810,9 @@ export function VDashboard() {
                 }
                 return prev;
             });
-        } catch {
-            // Keep existing queue if offline
+        } catch (err) {
+            // Keep the orders we already have, but say that they may be out of date.
+            setLoadError(err);
         } finally {
             setLoading(false);
         }
@@ -903,9 +960,11 @@ export function VDashboard() {
                         {auth.user?.kitchenName || "Your kitchen"}
                     </h1>
                     <p className="mt-1 text-sm text-ink-2">
-                        {newCount > 0
-                            ? `${newCount} new order${newCount > 1 ? "s" : ""} to accept.`
-                            : "You are up to date."}
+                        {loadError && !queue.length
+                            ? "We could not load your orders."
+                            : newCount > 0
+                              ? `${newCount} new order${newCount > 1 ? "s" : ""} to accept.`
+                              : "You are up to date."}
                         {readyCount > 0
                             ? ` ${readyCount} waiting for pickup.`
                             : ""}
@@ -977,7 +1036,14 @@ export function VDashboard() {
                 ))}
             </div>
 
-            {loading ? (
+            {loadError && queue.length > 0 && (
+                <p role="status" className="rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+                    Could not refresh your orders just now. What you see may be out of date.
+                </p>
+            )}
+            {loadError && !queue.length && !loading ? (
+                <ErrorState message="Could not load your orders." onRetry={() => loadOrders()} />
+            ) : loading ? (
                 <div role="status" aria-live="polite">
                     <span className="sr-only">Loading your kitchen orders…</span>
                     <div className="grid grid-cols-1 gap-3 md:grid-cols-2" aria-hidden="true">
@@ -1083,6 +1149,7 @@ export function VDashboard() {
                                     <span className="inline-flex items-center gap-1">
                                         <Clock className="h-3.5 w-3.5" />
                                         Pickup {niceDay(o.pickupDay)}
+                                        {o.pickupSlot ? ` · ${pickupSlotLabel(o.pickupSlot)}` : ""}
                                     </span>
                                 </p>
 
@@ -1197,7 +1264,8 @@ export function VDashboard() {
                             <p className="text-ink-2">{openOrder.items}</p>
                             <p className="mt-1 text-xs text-ink-3">
                                 {openOrder.area} · pickup{" "}
-                                {niceDay(openOrder.pickupDay)} ·{" "}
+                                {niceDay(openOrder.pickupDay)}
+                                {openOrder.pickupSlot ? ` (${pickupSlotLabel(openOrder.pickupSlot)})` : ""} ·{" "}
                                 <span className="num">
                                     {money(openOrder.total)}
                                 </span>
@@ -1255,11 +1323,14 @@ export function VDashboard() {
                                                     size="sm"
                                                     variant="outline"
                                                     onClick={async () => {
-                                                        await api
-                                                            .nudgeCollection(
+                                                        try {
+                                                            await api.nudgeCollection(
                                                                 openOrder.id
-                                                            )
-                                                            .catch(() => {});
+                                                            );
+                                                        } catch (err) {
+                                                            toast(err.message, "bad");
+                                                            return;
+                                                        }
                                                         setQueue((q) =>
                                                             q.map((x) =>
                                                                 x.id ===
@@ -1476,6 +1547,7 @@ function ItemForm({ onSave, item, submitting }) {
             </Field>
             <fieldset className="space-y-1">
                 <legend className="text-sm font-semibold text-ink-2">Contains (allergens)</legend>
+                <p className="text-xs text-ink-3">Tick everything this dish contains. Students use this to stay safe.</p>
                 <div className="grid grid-cols-2 gap-x-2">
                     {ALLERGENS.map(([k, l]) => (
                         <label key={k} className="flex min-h-11 items-center gap-2 text-sm">
@@ -1538,6 +1610,9 @@ export function VMenu() {
     const [editing, setEditing] = useState(null);
     const [saving, setSaving] = useState(false);
     const [mealsMeta, setMealsMeta] = useState(null);
+    const [askRemove, setAskRemove] = useState(null);
+    const [menuError, setMenuError] = useState(null);
+    const [removing, setRemoving] = useState(false);
 
     useEffect(() => {
         let active = true;
@@ -1547,20 +1622,27 @@ export function VMenu() {
                     if (active) {
                         setDbItems(res || []);
                         setMealsMeta(res?._pagination || null);
+                        setMenuError(null);
                     }
                 })
-                .catch(() => {})
+                .catch((err) => {
+                    if (active) setMenuError(err);
+                })
                 .finally(() => {
                     if (active) setLoading(false);
                 });
         };
         fetchMeals();
-        const t = setInterval(() => {
-            if (document.visibilityState !== "hidden") fetchMeals();
-        }, 6000);
+        // Dish photos travel inside this JSON, so no timer: refresh when the chef comes back to the tab.
+        const onVisible = () => {
+            if (document.visibilityState === "visible") fetchMeals();
+        };
+        document.addEventListener("visibilitychange", onVisible);
+        window.addEventListener("focus", onVisible);
         return () => {
             active = false;
-            clearInterval(t);
+            document.removeEventListener("visibilitychange", onVisible);
+            window.removeEventListener("focus", onVisible);
         };
     }, []);
 
@@ -1631,11 +1713,14 @@ export function VMenu() {
                 setDbItems((prev) => [created, ...prev]);
                 toast("Dish published to your menu");
             } else {
+                // Only send stock when the chef actually changed it, so an edit made from a stale form
+                // cannot overwrite portions that sold in the meantime.
+                const origStock = editing.left ?? editing.stock ?? 10;
+                const stockChanged = Number(d.stock) !== Number(origStock);
                 const updated = await api.updateMeal(editing.id, {
                     name: d.name,
                     price: d.price,
-                    stock: d.stock,
-                    left: d.stock,
+                    ...(stockChanged ? { stock: d.stock, left: d.stock } : {}),
                     cat: d.cat,
                     desc: d.desc,
                     image: d.image || "",
@@ -1672,12 +1757,16 @@ export function VMenu() {
 
     const removeItem = async (m) => {
         if (m.isDraft) return;
+        setRemoving(true);
         try {
             await api.deleteMeal(m.id);
             setDbItems((prev) => prev.filter((x) => x.id !== m.id));
             toast("Dish removed");
         } catch (err) {
             toast(err.message, "bad");
+        } finally {
+            setRemoving(false);
+            setAskRemove(null);
         }
     };
 
@@ -1717,7 +1806,9 @@ export function VMenu() {
                 </Button>
             </div>
 
-            {loading ? (
+            {menuError && !dbItems.length ? (
+                <ErrorState message="Could not load your menu." onRetry={() => { setMenuError(null); setLoading(true); api.myMeals().then((r) => { setDbItems(r || []); setMealsMeta(r?._pagination || null); }).catch(setMenuError).finally(() => setLoading(false)); }} />
+            ) : loading ? (
                 <Card className="p-6 text-sm text-ink-3">
                     Loading your menu…
                 </Card>
@@ -1777,7 +1868,7 @@ export function VMenu() {
                                             size="sm"
                                             variant="ghost"
                                             className="text-bad"
-                                            onClick={() => removeItem(m)}
+                                            onClick={() => setAskRemove(m)}
                                         >
                                             Remove
                                         </Button>
@@ -1822,6 +1913,18 @@ export function VMenu() {
             >
                 <ItemForm onSave={save} submitting={saving} />
             </Modal>
+            <ConfirmDialog
+                open={!!askRemove}
+                onClose={() => setAskRemove(null)}
+                onConfirm={() => askRemove && removeItem(askRemove)}
+                title={`Remove ${askRemove?.name || "this dish"}?`}
+                confirmLabel="Yes, remove dish"
+                busy={removing}
+            >
+                <p className="text-sm text-ink-2">
+                    It disappears from your menu and students can no longer order it.
+                </p>
+            </ConfirmDialog>
             <Modal
                 open={!!editing}
                 onClose={() => setEditing(null)}
@@ -1870,6 +1973,14 @@ export function VEarnings() {
     const max = Math.max(0, ...salesByDay.map((s) => s.v));
     const total = Number(ledger.data?.weekTotal ?? 0) || 0;
     const bestDay = max > 0 ? salesByDay.find((s) => s.v === max)?.d : "—";
+
+    if (ledger.error && !ledger.data)
+        return (
+            <div className="space-y-4">
+                <h1 className="text-2xl font-extrabold">Earnings</h1>
+                <ErrorState message="Could not load your earnings." onRetry={ledger.retry} />
+            </div>
+        );
 
     return (
         <div className="space-y-6">
@@ -1921,8 +2032,8 @@ export function VEarnings() {
                         <p className="mt-1 text-xs text-ink-2">
                             {ledger.data?.releasedCount || 0} collected order
                             {(ledger.data?.releasedCount || 0) === 1 ? "" : "s"}{" "}
-                            confirmed by the student. Paid out to your MoMo
-                            number.
+                            confirmed by the student. Released money is paid to your MoMo
+                            number in the next payout.
                         </p>
                     </Card>
                 </div>
@@ -1972,20 +2083,22 @@ export function VEarnings() {
                     {salesByDay.map((s) => (
                         <div
                             key={s.d}
-                            className="flex min-w-0 flex-1 flex-col items-center gap-1"
+                            className="flex h-full min-w-0 flex-1 flex-col items-center gap-1"
                         >
                             <span className="num hidden text-[11px] text-ink-3 sm:inline">
                                 {s.v > 0 ? money(s.v) : "0"}
                             </span>
-                            <div
-                                className="w-full rounded-t-lg bg-brand transition-all"
-                                style={{
-                                    height:
-                                        max > 0
-                                            ? `${Math.max(4, (s.v / max) * 100)}%`
-                                            : "4px",
-                                }}
-                            />
+                            <div className="flex min-h-0 w-full flex-1 items-end">
+                                <div
+                                    className="w-full rounded-t-lg bg-brand transition-all"
+                                    style={{
+                                        height:
+                                            max > 0
+                                                ? `${Math.max(4, (s.v / max) * 100)}%`
+                                                : "4px",
+                                    }}
+                                />
+                            </div>
                             <span className="text-xs font-semibold text-ink-2">
                                 {s.d}
                             </span>
@@ -2003,11 +2116,14 @@ export function VKitchen() {
     const auth = useAuth();
     const [logo, setLogo] = useState(auth.user?.logo || null);
     const [busy, setBusy] = useState(false);
+    const fresh = useFreshProfile();
     const {
         register,
         handleSubmit,
         watch,
         setError,
+        clearErrors,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm({
         defaultValues: {
@@ -2023,9 +2139,32 @@ export function VKitchen() {
     });
     const kitchenName = watch("kitchen") || "";
     const cutoffDays = watch("cutoffDays");
-    const [photos, setPhotos] = useState(() => auth.user?.kitchenPhotos || []);
+    const freshUser = fresh.user;
+    useEffect(() => {
+        if (!freshUser) return;
+        reset({
+            kitchen: freshUser.kitchenName || "",
+            sells: (freshUser.sells || []).join(", "),
+            hall: freshUser.area || freshUser.hall || CAMPUS.areas[0],
+            bio: freshUser.bio || "",
+            prep: freshUser.prep || 6,
+            payout: freshUser.payout || "",
+            cutoffDays: freshUser.cutoffDays ?? "",
+            cutoffTime: freshUser.cutoffTime || "18:00",
+        });
+        setLogo(freshUser.logo || null);
+    }, [freshUser, reset]);
+    const [photos, setPhotosRaw] = useState(() => auth.user?.kitchenPhotos || []);
+    const [photosDirty, setPhotosDirty] = useState(false);
+    // Only a chef's own edit marks the photos dirty; the server copy fills the list when it arrives.
+    const setPhotos = (fn) => { setPhotosDirty(true); setPhotosRaw(fn); };
+    const serverPhotos = auth.user?.kitchenPhotos;
+    useEffect(() => {
+        if (!photosDirty && Array.isArray(serverPhotos)) setPhotosRaw(serverPhotos);
+    }, [serverPhotos, photosDirty]);
     const addPhoto = async (e) => {
         try {
+            clearErrors("root");
             const f = e.target.files?.[0];
             e.target.value = "";
             if (!f) return;
@@ -2043,6 +2182,7 @@ export function VKitchen() {
         try {
             const f = e.target.files?.[0];
             if (!f) return;
+            clearErrors("root");
             setBusy(true);
             setLogo(await fileToSquareDataUrl(f, 256));
         } catch (err) {
@@ -2064,8 +2204,9 @@ export function VKitchen() {
                 logo: logo || "",
                 cutoffDays: d.cutoffDays === "" ? null : Number(d.cutoffDays),
                 cutoffTime: d.cutoffTime || "18:00",
-                kitchenPhotos: photos,
+                ...(photosDirty ? { kitchenPhotos: photos } : {}),
             });
+            setPhotosDirty(false);
             toast("Kitchen profile saved");
         } catch (err) {
             setError("root", { message: err.message });
@@ -2109,13 +2250,14 @@ export function VKitchen() {
                                 aria-label="Kitchen logo photo"
                                 className={fileCls}
                                 onChange={pickLogo}
-                                disabled={busy}
+                                disabled={busy || !fresh.loaded}
                             />
                             {logo && (
                                 <Button
                                     size="sm"
                                     variant="outline"
                                     onClick={() => setLogo(null)}
+                                    disabled={!fresh.loaded}
                                 >
                                     Remove logo
                                 </Button>
@@ -2218,7 +2360,7 @@ export function VKitchen() {
                         {photos.map((p, i) => (
                             <li key={i} className="relative">
                                 <img src={p} alt={`Kitchen photo ${i + 1}`} width="320" height="240" className="aspect-[4/3] w-full rounded-xl object-cover" />
-                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`}>
+                                <Button type="button" size="sm" variant="outline" className="absolute right-1.5 top-1.5" onClick={() => setPhotos((x) => x.filter((_, j) => j !== i))} aria-label={`Remove kitchen photo ${i + 1}`} disabled={!fresh.loaded}>
                                     <Trash2 className="h-4 w-4" aria-hidden="true" />
                                 </Button>
                             </li>
@@ -2226,7 +2368,7 @@ export function VKitchen() {
                     </ul>
                 )}
                 {photos.length < 4 && (
-                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy} />
+                    <input type="file" accept="image/*" aria-label="Add a kitchen photo" className={fileCls} onChange={addPhoto} disabled={busy || !fresh.loaded} />
                 )}
             </Card>
 
@@ -2238,7 +2380,15 @@ export function VKitchen() {
                     {errors.root.message}
                 </p>
             )}
-            <Button type="submit" loading={isSubmitting}>
+            {fresh.error && (
+                <p role="alert" className="rounded-lg bg-warn-soft p-3 text-sm font-medium text-warn">
+                    We could not load your saved kitchen details, so saving is switched off to protect them.{" "}
+                    <button type="button" className="font-bold underline" onClick={fresh.reload}>
+                        Try again
+                    </button>
+                </p>
+            )}
+            <Button type="submit" loading={isSubmitting} disabled={!fresh.loaded}>
                 Save kitchen profile
             </Button>
         </form>
@@ -2252,12 +2402,18 @@ export function VSettings() {
     const nav = useNavigate();
     const [askDelete, setAskDelete] = useState(false);
     const [askLogout, setAskLogout] = useState(false);
+    const fresh = useFreshProfile();
     const {
         register,
         handleSubmit,
         setError,
+        reset,
         formState: { errors, isSubmitting },
     } = useForm({ defaultValues: { payout: auth.user?.payout || "" } });
+    const freshPayout = fresh.user?.payout;
+    useEffect(() => {
+        if (fresh.user) reset({ payout: freshPayout || "" });
+    }, [fresh.user, freshPayout, reset]);
 
     const handleLogout = () => {
         setAskLogout(false);
@@ -2267,7 +2423,12 @@ export function VSettings() {
 
     const handleDelete = async () => {
         setAskDelete(false);
-        await auth.deleteAccount();
+        try {
+            await auth.deleteAccount();
+        } catch (err) {
+            toast(err.message || "Could not delete your account. Please try again.", "bad");
+            return;
+        }
         toast("Your kitchen account has been deleted");
         nav("/app/signup");
     };
@@ -2318,7 +2479,15 @@ export function VSettings() {
                         text="Get told the moment a paid order lands, and on pickup day."
                     />
                 </Card>
-                <Button type="submit" loading={isSubmitting}>
+                {fresh.error && (
+                    <p role="alert" className="rounded-lg bg-warn-soft p-3 text-sm font-medium text-warn">
+                        We could not load your saved payout number, so saving is switched off.{" "}
+                        <button type="button" className="font-bold underline" onClick={fresh.reload}>
+                            Try again
+                        </button>
+                    </p>
+                )}
+                <Button type="submit" loading={isSubmitting} disabled={!fresh.loaded}>
                     Save changes
                 </Button>
             </form>

@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import WaitlistButton from "./WaitlistButton";
 import { tagLabel } from "../lib/tags";
 import { Link } from "react-router-dom";
@@ -31,6 +31,34 @@ export function MealDetailModal({ meal, open, onClose, onAdd }) {
     const [note, setNote] = useState("");
     const { isFav, toggle } = useFavs();
     const toast = useToast();
+    const sheetRef = useRef(null);
+
+    // Focus management of a real modal: move focus in, keep Tab inside, give focus back on close.
+    useEffect(() => {
+        if (!open) return;
+        const opener = document.activeElement;
+        const sheet = sheetRef.current;
+        sheet?.focus();
+        const onTab = (e) => {
+            if (e.key !== "Tab" || !sheet) return;
+            const items = [...sheet.querySelectorAll('a[href], button:not([disabled]), input:not([disabled]), select, textarea, [tabindex]:not([tabindex="-1"])')].filter((el) => el.offsetParent !== null);
+            if (!items.length) return;
+            const first = items[0];
+            const last = items[items.length - 1];
+            if (e.shiftKey && (document.activeElement === first || document.activeElement === sheet)) {
+                e.preventDefault();
+                last.focus();
+            } else if (!e.shiftKey && document.activeElement === last) {
+                e.preventDefault();
+                first.focus();
+            }
+        };
+        document.addEventListener("keydown", onTab);
+        return () => {
+            document.removeEventListener("keydown", onTab);
+            if (opener && document.contains(opener)) opener.focus?.();
+        };
+    }, [open]);
 
     useEffect(() => {
         if (!open) return;
@@ -75,11 +103,13 @@ export function MealDetailModal({ meal, open, onClose, onAdd }) {
             onTouchMove={(e) => e.target === e.currentTarget && e.preventDefault()}
         >
             <div
+                ref={sheetRef}
+                tabIndex={-1}
                 role="dialog"
                 aria-modal="true"
                 aria-label={meal.name}
                 style={{ touchAction: "pan-y" }}
-                className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden rounded-t-[2.5rem] border border-line/80 bg-surface shadow-2xl overscroll-contain sm:rounded-[2.5rem]"
+                className="flex max-h-[92vh] w-full max-w-lg flex-col overflow-hidden outline-none rounded-t-[2.5rem] border border-line/80 bg-surface shadow-2xl overscroll-contain sm:rounded-[2.5rem]"
             >
                 {/* Top bar matching Screen 3 in insp.webp */}
                 <div className="flex items-center justify-between px-6 pt-5 pb-3">
@@ -221,6 +251,11 @@ export function MealDetailModal({ meal, open, onClose, onAdd }) {
                             <p className="text-[11px] text-ink-3">Declared by the kitchen. Ask the chef in the order chat if you have a serious allergy.</p>
                         </div>
                     )}
+                    {!(meal.allergens?.length > 0) && (
+                        <p data-testid="no-allergens-listed" className="rounded-xl bg-sunken px-3 py-2 text-xs font-semibold text-ink-2">
+                            No allergens listed by the kitchen. Ask the chef in the order chat if you have an allergy.
+                        </p>
+                    )}
                     {out && !closed && <WaitlistButton mealId={meal.id} />}
 
                     {/* Special notes */}
@@ -352,10 +387,10 @@ export function MealCard({ meal, onAdd, onOpenDetail, className = "" }) {
                         <span className="shrink-0 text-ink-3">New</span>
                     )}
                 </p>
-                <div className="mt-auto flex items-center justify-between gap-2 pt-2">
+                <div className="mt-auto flex flex-wrap items-center justify-between gap-x-2 gap-y-1.5 pt-2">
                     <Price
                         v={meal.price}
-                        className="text-base font-black text-accent"
+                        className="whitespace-nowrap text-base font-black text-accent"
                     />
                     <Button
                         size="sm"
@@ -515,7 +550,17 @@ export function useTray() {
         } else if (res === "sold_out") {
             toast(`${meal.name} is sold out`, "bad");
         } else {
-            toast(`${meal.name} added to tray`);
+            const have = cart.cart.lines.find((l) => l.meal.id === meal.id)?.qty || 0;
+            if (typeof meal.left === "number" && have + qty > meal.left) {
+                toast(
+                    have >= meal.left
+                        ? `Your tray already has all ${meal.left} available portions of ${meal.name}`
+                        : `Only ${meal.left} left, so your tray is at the stock limit for ${meal.name}`,
+                    "bad"
+                );
+            } else {
+                toast(`${meal.name} added to tray`);
+            }
             track("add_to_tray");
         }
     };

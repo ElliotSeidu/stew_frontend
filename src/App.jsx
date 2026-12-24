@@ -102,7 +102,8 @@ class ChunkErrorBoundary extends Component {
 
     handleRetry() {
         resetFailedChunks();
-        this.setState({ hasError: false });
+        // A lazy chunk that failed (e.g. a deploy removed the file) is cached as rejected: only a reload recovers.
+        window.location.reload();
     }
 
     render() {
@@ -175,21 +176,6 @@ function VendorApplyLayout() {
     );
 }
 
-const IS_STAGING = import.meta.env.VITE_APP_ENV === "staging";
-
-function StagingBanner() {
-    if (!IS_STAGING) return null;
-    return (
-        <div
-            role="status"
-            data-testid="staging-banner"
-            className="w-full border-b border-warn bg-warn-soft px-3 py-2 text-center text-xs font-bold leading-snug text-warn"
-        >
-            TEST ENVIRONMENT. No real money. Do not reuse real passwords or enter real personal data.
-        </div>
-    );
-}
-
 // Page titles per route (screen readers announce the title on navigation).
 const TITLES = [
     [/^\/app\/login/, "Log in"],
@@ -244,7 +230,6 @@ export default function App() {
     return (
         <>
             <a className="skip-link" href="#main">Skip to main content</a>
-            <StagingBanner />
             <RouteTracker />
             <ChunkErrorBoundary key={pathname}>
                 <Suspense fallback={<RouteFallback />}>

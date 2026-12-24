@@ -100,10 +100,10 @@ export default function VendorPage() {
                 <span className="text-xs font-semibold text-ink-3">No ratings yet</span>
               )}
               <span className="inline-flex items-center gap-1 text-xs font-semibold text-ink-2">
-                <Clock className="h-3.5 w-3.5 text-brand-strong" />~{v.prep} min prep
+                <Clock className="h-3.5 w-3.5 text-brand-strong" />~{v.prep} {v.prep === 1 ? 'day' : 'days'} to cook a batch
               </span>
             </div>
-            {v.bio && <p className="mt-3 text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{v.bio}</p>}
+            {v.bio && <p className="mt-3 break-words text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{v.bio}</p>}
           </div>
         </div>
       </Card>
@@ -212,7 +212,7 @@ export default function VendorPage() {
                     ))}
                   </div>
                 )}
-                {r.text && <p className="text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{r.text}</p>}
+                {r.text && <p className="break-words text-xs sm:text-sm font-medium text-ink-2 leading-relaxed">{r.text}</p>}
                 {r.photo && <img src={r.photo} alt="Photo from a student who ordered here" width="320" height="240" loading="lazy" decoding="async" className="aspect-[4/3] w-full max-w-xs rounded-xl object-cover" />}
               </li>
             ))}

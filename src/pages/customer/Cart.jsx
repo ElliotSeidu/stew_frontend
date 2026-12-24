@@ -1,9 +1,9 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import { Link, useNavigate } from 'react-router-dom'
 import { CalendarClock, Info, MapPin, ShieldCheck, ShoppingBag, Trash2, Wallet } from 'lucide-react'
 import { Button, Card, EmptyState, Field, Food, Input, Price, Qty, Select } from '../../components/ui'
-import { CAMPUS, MOMO, PICKUP_SLOTS, SAFETY_POINTS, cookDays, feeFor } from '../../config'
+import { CAMPUS, MOMO, PICKUP_SLOTS, SAFETY_POINTS, cookDays, feeFor, totalFor } from '../../config'
 import { useAuth, useCart, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { track } from '../../lib/analytics'
@@ -18,7 +18,7 @@ export function Summary({ subtotal }) {
     <Card className="space-y-2 bg-sunken text-sm">
       <div className="flex justify-between"><span className="text-ink-2">Subtotal</span><span className="num font-semibold">{money(subtotal)}</span></div>
       <div className="flex justify-between"><span className="text-ink-2">STEW service fee (5%)</span><span className="num font-semibold">{money(fee)}</span></div>
-      <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-bold">Total to pay</span><Price v={subtotal + fee} className="text-lg" /></div>
+      <div className="flex justify-between border-t border-line pt-2 text-base"><span className="font-bold">Total to pay</span><Price v={totalFor(subtotal)} className="text-lg" /></div>
       <p className="pt-1 text-xs text-ink-3">Paid in the app, and held by STEW until you confirm you collected your food. The chef receives the full menu price — the 5% fee is added on top, not taken from them.</p>
     </Card>
   )
@@ -35,7 +35,29 @@ function SafetyList() {
   )
 }
 
+/** Re-read prices and portions left from the server so the tray never shows stale money. */
+function useFreshTray() {
+  const { cart, refresh } = useCart()
+  const toast = useToast()
+  const refreshRef = useRef(refresh)
+  useEffect(() => { refreshRef.current = refresh })
+  const vendorId = cart.vendorId
+  const run = useCallback(async () => {
+    try {
+      const fresh = await api.meals({ limit: 500 })
+      const ch = refreshRef.current(Array.isArray(fresh) ? fresh : [])
+      if (ch.price.length) toast(`The price of ${ch.price.join(', ')} changed. Your total is updated.`)
+      if (ch.removed.length) toast(`${ch.removed.join(', ')} is no longer available and was taken off your tray.`, 'bad')
+      if (ch.clamped.length) toast(`Only a few portions of ${ch.clamped.join(', ')} are left. We lowered the quantity.`, 'bad')
+      return ch
+    } catch { return null }
+  }, [toast])
+  useEffect(() => { if (vendorId) run() }, [vendorId, run])
+  return run
+}
+
 export function Cart() {
+  useFreshTray()
   const { cart, subtotal, setQty, setNote, clear, vendorName } = useCart()
   const { user } = useAuth()
   if (!cart.lines.length) return <EmptyState icon={ShoppingBag} title="Your tray is empty" text="Add something delicious from a verified student chef." action={<Button to="/app/discover">Browse food</Button>} />
@@ -87,16 +109,20 @@ function closedFor(kitchen, dayId) {
 }
 
 export function Checkout() {
+  const refreshTray = useFreshTray()
   const { cart, subtotal, clear, vendorName } = useCart()
   const { user } = useAuth()
   const toast = useToast()
   const nav = useNavigate()
   const [safetyOk, setSafetyOk] = useState(false)
-  const [reviewing, setReviewing] = useState(false)
+  // The review step only counts while the tray still adds up to what was reviewed.
+  const [reviewedSubtotal, setReviewedSubtotal] = useState(null)
   const [reviewConfirmed, setReviewConfirmed] = useState(false)
-  const [confirmedTotal, setConfirmedTotal] = useState(null)
   const [policy, setPolicy] = useState(null)
   const [pendingOrder, setPendingOrder] = useState(null)
+  // If the server keeps quoting a different total for the same tray, its figure wins (it is what is charged).
+  const [adopted, setAdopted] = useState(null)
+  const reviewing = Boolean(pendingOrder) || (reviewedSubtotal !== null && reviewedSubtotal === subtotal)
   const [payStage, setPayStage] = useState(null)
   const allDays = useMemo(() => cookDays(), [])
   const [kitchen, setKitchen] = useState(null)
@@ -125,14 +151,12 @@ export function Checkout() {
   }, [days, getValues, setValue])
   if (!cart.lines.length && !pendingOrder) return <EmptyState icon={ShoppingBag} title="Nothing to check out" action={<Button to="/app/discover">Browse food</Button>} />
 
-  const fee = feeFor(subtotal)
-  const total = pendingOrder ? pendingOrder.total : (confirmedTotal ?? (subtotal + fee))
+  const total = pendingOrder ? pendingOrder.total : adopted && adopted.subtotal === subtotal ? adopted.total : totalFor(subtotal)
 
   const onSubmit = async (d) => {
     if (!reviewing) {
-      setConfirmedTotal(subtotal + fee)
       setReviewConfirmed(false)
-      setReviewing(true)
+      setReviewedSubtotal(subtotal)
       return
     }
     let createdOrder = pendingOrder
@@ -167,9 +191,10 @@ export function Checkout() {
       setPayStage(null)
       if (e.status === 409 || e.code === 'price_changed') {
         setReviewConfirmed(false)
-        if (typeof e.data?.serverTotal === 'number') {
-          setConfirmedTotal(e.data.serverTotal)
-        }
+        setReviewedSubtotal(null)
+        const ch = await refreshTray()
+        const unchanged = !ch || (!ch.price.length && !ch.removed.length && !ch.clamped.length)
+        if (unchanged && typeof e.data?.serverTotal === 'number') setAdopted({ subtotal, total: e.data.serverTotal })
         setError('root', { message: e.message || 'Order details or prices changed. Please review and re-confirm.' })
       } else if (e.code === 'closed') {
         if (createdOrder?.id) {
@@ -179,6 +204,17 @@ export function Checkout() {
         }
         setError('root', { message: 'Payment window was closed. Click the button below to complete your Paystack payment.' })
       } else {
+        // Stock or availability failed before any order existed: re-read the stock and fix the tray.
+        const stockProblem = !createdOrder?.id && (e.fields?.lines || e.fields?.items || /portion|no longer available/i.test(e.message || ''))
+        if (stockProblem) {
+          await refreshTray()
+          setReviewedSubtotal(null)
+          setReviewConfirmed(false)
+          toast(e.message, 'bad')
+        } else if (e.code === 'too_many_unpaid') {
+          setError('root', { message: 'You have unpaid orders already. Pay or cancel one in Orders first.' })
+          return
+        }
         setError('root', { message: e.message })
       }
     }
@@ -196,7 +232,7 @@ export function Checkout() {
           <h2 className="flex items-center gap-2 font-bold"><CalendarClock className="h-4 w-4 text-brand-strong" />Pickup day</h2>
           <p className="rounded-lg bg-sunken p-3 text-xs text-ink-2">
             <Info className="mr-1 inline h-3.5 w-3.5" />
-            Your chef needs about a week to shop for ingredients and cook the pot. You will follow the progress in the app.
+            Your chef shops and cooks towards the day you pick, between 2 and 7 days ahead. You will follow the progress in the app.
           </p>
           <Field label="Which day will you collect?" error={errors.pickupDay}>
             <Select invalid={errors.pickupDay} {...register('pickupDay', { required: 'Choose a pickup day' })}>
@@ -231,7 +267,7 @@ export function Checkout() {
           <Field label="How can the chef recognise you? (optional)" error={errors.contactNote}>
             <Input maxLength={80} placeholder="e.g. blue backpack, Block B porch" {...register('contactNote', { maxLength: { value: 80, message: 'Too long' } })} />
           </Field>
-          <Field label="Contact phone" error={errors.phone} hint="Shared with the chef for handover only.">
+          <Field label="Contact phone" error={errors.phone} hint="Your phone number is kept private. Use the order chat to arrange pickup.">
             <Input type="tel" invalid={errors.phone} {...register('phone', { required: 'Enter your phone', setValueAs: (v) => v.replace(/\s/g, ''), pattern: { value: CAMPUS.phoneRe, message: 'Enter a valid Ghana mobile number' } })} />
           </Field>
           <Field label="Anything the chef should know? (optional)" error={errors.note}>
@@ -310,7 +346,7 @@ export function Checkout() {
                     : `Pay now with Paystack · ${money(total)}`}
             </Button>
             {!pendingOrder && (
-              <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setReviewing(false)}>
+              <Button type="button" variant="outline" size="md" className="w-full" onClick={() => setReviewedSubtotal(null)}>
                 Back to edit details
               </Button>
             )}

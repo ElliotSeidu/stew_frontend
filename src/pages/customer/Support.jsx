@@ -2,7 +2,7 @@ import { useForm } from 'react-hook-form'
 import { Link, useSearchParams } from 'react-router-dom'
 import { useState } from 'react'
 import { CircleCheck, CreditCard, PackageX, ShieldAlert, Truck, UtensilsCrossed } from 'lucide-react'
-import { Badge, Button, Card, EmptyState, Field, Select, Textarea } from '../../components/ui'
+import { Badge, Button, Card, EmptyState, ErrorState, Field, Select, Textarea } from '../../components/ui'
 import { api } from '../../lib/api'
 import { useAsync } from '../../lib/hooks'
 import { timeAgo } from '../../lib/utils'
@@ -45,7 +45,9 @@ export function Support() {
       </div>
       <section className="space-y-3">
         <h2 className="text-xl font-black text-ink">Your cases</h2>
-        {cases.loading && !cases.data ? (
+        {cases.error && !cases.data ? (
+          <ErrorState message={cases.error.message} onRetry={cases.retry} />
+        ) : cases.loading && !cases.data ? (
           <ul className="space-y-2">
             {[1, 2].map((i) => (
               <li key={i} className="flex items-center justify-between rounded-2xl border border-line/70 bg-surface p-4 shadow-xs">
@@ -92,8 +94,9 @@ export function Support() {
 
 export function NewCase() {
   const [sp] = useSearchParams()
-  const orders = useAsync(() => api.orders(), [])
+  const orders = useAsync(() => api.orders({ scope: 'customer' }), [])
   const [done, setDone] = useState(null)
+  const preselect = sp.get('order') || ''
   const { register, handleSubmit, watch, setError, formState: { errors, isSubmitting } } = useForm({
     mode: 'onTouched',
     defaultValues: { orderId: sp.get('order') || '', type: sp.get('type') || '', description: '' },
@@ -101,7 +104,7 @@ export function NewCase() {
   const type = watch('type')
   const onSubmit = async (d) => {
     try {
-      const c = await api.createCase({ orderId: d.orderId, type: d.type, description: d.description, files: Array.from(d.files || []).map((f) => f.name) })
+      const c = await api.createCase({ orderId: d.orderId, type: d.type, description: d.description })
       setDone(c)
     } catch (e) { setError('root', { message: e.message }) }
   }
@@ -118,13 +121,16 @@ export function NewCase() {
         <Field label="Which order?" error={errors.orderId}>
           <Select invalid={errors.orderId} {...register('orderId', { required: 'Choose an order' })}>
             <option value="">{orders.loading ? 'Loading orders…' : 'Select an order…'}</option>
-            {(orders.data || []).map((o) => (
-              <option key={o.id} value={o.id}>
-                {o.id} · {o.vendorName}
-              </option>
-            ))}
+            {/* one list, stable keys: a ?order= link stays selected while the real list loads */}
+            {[...new Set([preselect, ...(orders.data || []).map((o) => o.id)].filter(Boolean))].map((id) => {
+              const o = (orders.data || []).find((x) => x.id === id)
+              return <option key={id} value={id}>{o ? `${o.id} · ${o.vendorName}` : id}</option>
+            })}
           </Select>
         </Field>
+        {orders.error && !orders.data && (
+          <ErrorState message={orders.error.message} onRetry={orders.retry} />
+        )}
         <fieldset>
           <legend className="mb-2 text-xs font-bold text-ink-2">What happened?</legend>
           <div className="grid gap-2">
@@ -159,15 +165,6 @@ export function NewCase() {
               minLength: { value: 20, message: 'Add a few more details (20+ characters)' },
               maxLength: { value: 1000, message: 'Max 1000 characters' },
             })}
-          />
-        </Field>
-        <Field label="Photo evidence (up to 3)" error={errors.files}>
-          <input
-            type="file"
-            accept="image/*"
-            multiple
-            className="block w-full text-xs font-semibold file:mr-3 file:rounded-full file:border-0 file:bg-brand-soft file:px-4 file:py-2 file:font-bold file:text-brand-strong cursor-pointer"
-            {...register('files', { validate: (f) => !f || f.length <= 3 || 'Max 3 photos' })}
           />
         </Field>
       </Card>

@@ -229,7 +229,7 @@ type="button"
                   </label>
                 ))}
               </div>
-              <p className="text-[11px] text-ink-3">Based on what kitchens declare. Check with the chef if an allergy is serious.</p>
+              <p className="text-[11px] text-ink-3">Based on what kitchens declare. Dishes whose kitchen listed no allergens still appear here, so check with the chef if an allergy is serious.</p>
             </fieldset>
 
             {/* Campus Hall Filter */}
@@ -259,7 +259,9 @@ type="button"
             <p className="text-sm font-semibold text-ink-2" role="status" aria-live="polite">
               {meals.loading && !meals.data
                 ? 'Searching dishes…'
-                : `${results.length} dish${results.length === 1 ? '' : 'es'} available`}
+                : meals.error && !meals.data
+                  ? 'Could not load dishes'
+                  : `${results.length} dish${results.length === 1 ? '' : 'es'} available`}
             </p>
             <div className="flex items-center gap-2">
               {/* Mobile filter toggle */}

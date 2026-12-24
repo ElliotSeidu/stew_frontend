@@ -23,7 +23,7 @@ export default defineConfig({
   workers: 1,
   retries: 0,
   reporter: [['list'], ['json', { outputFile: process.env.STEW_REPORT || 'test-results/report.json' }]],
-  outputDir: 'test-results/artifacts',
+  outputDir: process.env.STEW_OUT || 'test-results/artifacts',
   use: {
     baseURL: process.env.STEW_BASE_URL || 'http://localhost:4173',
     trace: 'off',

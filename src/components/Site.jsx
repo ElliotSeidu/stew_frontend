@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Menu, X } from "lucide-react";
 import { Button, Logo, ThemeToggle } from "./ui";
@@ -15,6 +15,12 @@ const CURRENT_YEAR = new Date().getFullYear();
 
 export function SiteHeader() {
     const [open, setOpen] = useState(false);
+    useEffect(() => {
+        if (!open) return;
+        const onKey = (e) => e.key === "Escape" && setOpen(false);
+        document.addEventListener("keydown", onKey);
+        return () => document.removeEventListener("keydown", onKey);
+    }, [open]);
     return (
         <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/90 backdrop-blur-md">
             <div className="mx-auto flex h-16 max-w-6xl items-center gap-4 px-4">

@@ -47,7 +47,8 @@ export async function apiLogin(role) {
 /** Clear RateLimitBucket (and failed-login events) on the LOCAL sqlite DB. */
 export function clearRateLimits() {
   const be = process.env.STEW_BACKEND_DIR
-  const py = path.join(be, 'venv', 'Scripts', 'python.exe')
+  // STEW_PYTHON lets isolated test stacks (backend copies without their own venv) reuse one interpreter.
+  const py = process.env.STEW_PYTHON || path.join(be, 'venv', 'Scripts', 'python.exe')
   const code = 'from api.models import RateLimitBucket as R; print(R.objects.all().delete()[0])'
   const r = spawnSync(py, ['manage.py', 'shell', '-c', code], {
     cwd: be,
@@ -185,7 +186,13 @@ export async function restock(role = 'vendor', stock = 60) {
 export async function freshCustomer(tag = 'c') {
   const email = uniqueEmail(tag)
   const pw = 'QaPass1234x'
-  const reg = await api('/auth/register/', { method: 'POST', body: { fullName: 'Qa Customer', email, referenceId: String(20000000 + Math.floor(Math.random() * 9999999)), phone: '0241234570', hall: 'Africa Hall', password: pw, accountType: 'customer' } })
+  let reg
+  // the local sqlite file is occasionally "locked" under load; a short retry keeps the harness steady
+  for (let i = 0; i < 4; i++) {
+    reg = await api('/auth/register/', { method: 'POST', body: { fullName: 'Qa Customer', email, referenceId: String(20000000 + Math.floor(Math.random() * 9999999)), phone: '0241234570', hall: 'Africa Hall', password: pw, accountType: 'customer' } })
+    if (reg.status < 500) break
+    await sleep(1500)
+  }
   if (reg.status >= 300) throw new Error('freshCustomer register failed ' + reg.status)
   const v = await api('/auth/verify-email/', { method: 'POST', body: { email, code: await readOtp(email) } })
   if (v.status !== 200) throw new Error('freshCustomer verify failed ' + v.status)

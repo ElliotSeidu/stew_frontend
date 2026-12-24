@@ -68,7 +68,7 @@ export default function AdminGrowth() {
           <h3 className="font-bold">Top dishes, last 30 days</h3>
           {d.topDishes.length ? (
             <ol className="list-decimal space-y-1 pl-5 text-sm">
-              {d.topDishes.map((t) => <li key={t.name}>{t.name} <span className="num text-ink-2">· {t.portions} portions</span></li>)}
+              {d.topDishes.map((t) => <li key={t.name}>{t.name} <span className="num text-ink-2">· {t.portions} {t.portions === 1 ? 'portion' : 'portions'}</span></li>)}
             </ol>
           ) : <p className="text-sm text-ink-3">No orders yet.</p>}
         </Card>

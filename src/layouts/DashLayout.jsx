@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Link, NavLink, Outlet, useNavigate } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { Link, NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom'
 import {
   ChartColumn, ClipboardList, LayoutDashboard, LogOut, Settings, ShieldAlert, Store, UtensilsCrossed, Users,
   ReceiptText, MessageSquare, MessageSquareCheck, ShieldCheck, Wallet, FileText,
@@ -39,6 +39,13 @@ export default function DashLayout({ kind }) {
   const nav = useNavigate()
   const [askLogout, setAskLogout] = useState(false)
   useScrollTop()
+  const { pathname } = useLocation()
+  // Keep the active tab visible when the tab strip scrolls sideways.
+  useEffect(() => {
+    document.querySelectorAll('[data-navscroll] [aria-current="page"]').forEach((el) => {
+      el.scrollIntoView?.({ inline: 'center', block: 'nearest' })
+    })
+  }, [pathname])
   const isVendor = kind === 'vendor'
   const kitchenName = user?.kitchenName || 'Your kitchen'
 
@@ -59,7 +66,7 @@ export default function DashLayout({ kind }) {
               </span>
             </Link>
 
-            <nav className="ml-4 hidden items-center gap-1.5 overflow-x-auto no-scrollbar md:flex" aria-label="Kitchen navigation">
+            <nav data-navscroll className="ml-4 hidden min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar md:flex" aria-label="Kitchen navigation">
               {links.map((l) => (
                 <NavLink
                   key={l.to}
@@ -114,7 +121,7 @@ export default function DashLayout({ kind }) {
 
             {/* Admin navigation bar BELOW the STEW logo on larger screens */}
             <div className="hidden border-t border-line/60 bg-sunken/40 md:block">
-              <div className="mx-auto flex max-w-6xl items-center gap-1.5 px-4 py-2 overflow-x-auto no-scrollbar" aria-label="Admin navigation">
+              <div data-navscroll className="mx-auto flex max-w-6xl items-center gap-1.5 px-4 py-2 overflow-x-auto no-scrollbar" aria-label="Admin navigation">
                 {links.map((l) => (
                   <NavLink
                     key={l.to}
@@ -145,11 +152,12 @@ export default function DashLayout({ kind }) {
       {/* Bottom navigation on phones: icon + label, scrolls sideways when there are many tabs */}
       <nav
         aria-label="Dashboard mobile navigation"
+        data-navscroll
         className="fixed inset-x-0 bottom-0 z-40 border-t border-line bg-surface/95 pb-[env(safe-area-inset-bottom)] backdrop-blur md:hidden"
       >
-        <ul className={cx('mx-auto flex items-stretch', isVendor ? 'max-w-md justify-around' : 'no-scrollbar overflow-x-auto')}>
+        <ul className="no-scrollbar mx-auto flex items-stretch overflow-x-auto">
           {links.map((l) => (
-            <li key={l.to} className={isVendor ? 'flex-1' : 'shrink-0'}>
+            <li key={l.to} className="min-w-[4.5rem] flex-1 shrink-0">
               <NavLink
                 to={l.to}
                 end={l.end}
@@ -157,7 +165,6 @@ export default function DashLayout({ kind }) {
                 className={({ isActive }) =>
                   cx(
                     'flex min-h-14 flex-col items-center justify-center gap-0.5 px-2 text-[11px] font-bold transition-colors',
-                    isVendor ? '' : 'min-w-[4.5rem]',
                     isActive ? 'text-brand-strong' : 'text-ink-3 hover:text-ink'
                   )
                 }

@@ -10,7 +10,7 @@ import {
 import { Badge, Button, Card, Chip, EmptyState, ErrorState, Field, Input, Modal, Price, Stars, Textarea, TruncationNotice } from '../../components/ui'
 import { OrderCardSkeleton } from '../../components/cards'
 import { CANCEL_WINDOW, PICKUP_SLOTS, feeFor, niceDay } from '../../config'
-import { useCart, useToast } from '../../context/Providers'
+import { useAuth, useCart, useToast } from '../../context/Providers'
 import { api } from '../../lib/api'
 import { track } from '../../lib/analytics'
 import { useAsync, usePagedList } from '../../lib/hooks'
@@ -20,6 +20,7 @@ import { payForOrder, settlePendingPayment } from '../../lib/payments'
 import { money, timeAgo } from '../../lib/utils'
 
 const LABEL = { preparing: 'Cooking in progress', ready: 'Ready for pickup', delivered: 'Collected', cancelled: 'Cancelled' }
+const statusLabel = (o) => (o.status === 'preparing' && (!o.prepStage || o.prepStage === 'accepted') ? 'Paid, waiting for the kitchen' : LABEL[o.status])
 const TONE = { preparing: 'warn', ready: 'ok', delivered: 'mute', cancelled: 'bad' }
 const MSG = {
   shopping: 'Your chef is buying ingredients',
@@ -143,7 +144,7 @@ export function Orders() {
   const toast = useToast()
   const nav = useNavigate()
   const [cancellingId, setCancellingId] = useState(null)
-  const orders = usePagedList((p) => api.orders(p), (o) => o.id)
+  const orders = usePagedList((p) => api.orders({ ...p, scope: 'customer' }), (o) => o.id)
   // Keep a ref to the latest retry so the polling interval never becomes stale
   const ordersRetryRef = useRef(orders.retry)
   useEffect(() => { ordersRetryRef.current = orders.retry }, [orders.retry])
@@ -172,8 +173,14 @@ export function Orders() {
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <h1 className="text-2xl font-extrabold">Orders</h1>
+      {orders.error && orders.data && (
+        <p role="status" className="rounded-xl bg-warn-soft px-3 py-2 text-xs font-semibold text-warn">
+          Could not refresh just now. Showing your last known orders.{' '}
+          <button type="button" className="font-bold underline" onClick={() => orders.retry(false)}>Try again</button>
+        </p>
+      )}
       <div className="flex gap-2"><Chip active={tab === 'active'} onClick={() => setTab('active')}>Active</Chip><Chip active={tab === 'history'} onClick={() => setTab('history')}>History</Chip></div>
-      {orders.error ? <ErrorState onRetry={orders.retry} /> : orders.loading && !orders.data ? (
+      {orders.error && !orders.data ? <ErrorState onRetry={orders.retry} /> : orders.loading && !orders.data ? (
         <ul className="space-y-3">{[1, 2, 3].map((i) => <OrderCardSkeleton key={i} />)}</ul>
       ) : list.length ? (
         <>
@@ -188,7 +195,7 @@ export function Orders() {
                     <span className="num text-sm font-bold">{o.id}</span>
                     <span className="flex gap-1">
                       <Badge tone={PAY_TONE[payStatus(o)]}>{PAY_LABEL[payStatus(o)]}</Badge>
-                      {!awaitingPay && <Badge tone={TONE[o.status]}>{LABEL[o.status]}</Badge>}
+                      {!awaitingPay && <Badge tone={TONE[o.status]}>{statusLabel(o)}</Badge>}
                     </span>
                   </div>
                   <p className="mt-1 font-bold">{o.vendorName}</p>
@@ -410,6 +417,7 @@ export function OrderDetail() {
   const nav = useNavigate()
   const cart = useCart()
   const toast = useToast()
+  const { user } = useAuth()
   const { data: o, error, retry } = useAsync(() => api.order(id), [id])
   const [paying, setPaying] = useState(false)
   const [payStage, setPayStage] = useState(null)
@@ -473,6 +481,7 @@ export function OrderDetail() {
     } catch (e) {
       if (e.code !== 'closed') toast(e.message, 'bad')
       else toast('Payment window was closed', 'bad')
+      retry(true) // e.g. "already paid": show the fresh state instead of a stale Pay button
     } finally {
       setPaying(false)
       setPayStage(null)
@@ -497,10 +506,30 @@ export function OrderDetail() {
   }
 
   const reorder = async () => {
-    const meals = await api.meals()
-    const lines = o.lines.map((l) => ({ meal: meals.find((m) => m.id === l.mealId), qty: l.qty, note: l.note || '' })).filter((l) => l.meal)
+    let meals
+    try { meals = await api.meals({ limit: 500 }) } catch (e) { toast(e.message, 'bad'); return }
+    const lines = []
+    const gone = []
+    const unknown = []
+    const lowered = []
+    for (const l of o.lines) {
+      const meal = meals.find((m) => m.id === l.mealId)
+      const left = meal && typeof meal.left === 'number' ? meal.left : Infinity
+      if (!meal && meals._pagination?.truncated) { unknown.push(l.name); continue }
+      if (!meal || meal.on === false || left <= 0) { gone.push(l.name); continue }
+      if (l.qty > left) lowered.push(l.name)
+      lines.push({ meal, qty: Math.min(l.qty, left), note: l.note || '' })
+    }
+    if (!lines.length) {
+      toast(unknown.length && !gone.length ? `Could not check ${unknown.join(', ')}. Add it from the kitchen page.` : `${gone.join(', ') || 'These dishes'} sold out or no longer on the menu. Nothing was added to your tray.`, 'bad')
+      return
+    }
     cart.load(lines)
-    toast('Items added to your tray')
+    if (gone.length || lowered.length || unknown.length) {
+      toast(`Added what is available. ${unknown.length ? `Could not check ${unknown.join(', ')}; add it from the kitchen page. ` : ''}${gone.length ? `${gone.join(', ')} is sold out. ` : ''}${lowered.length ? `Fewer portions of ${lowered.join(', ')} are left.` : ''}`.trim(), 'bad')
+    } else {
+      toast('Items added to your tray')
+    }
     nav('/app/cart')
   }
   if (error && !o) return <ErrorState message={error.message} onRetry={retry} />
@@ -509,12 +538,14 @@ export function OrderDetail() {
   const ps = payStatus(o)
   const awaitingPay = ps === 'pending' && !cancelled
   const expText = awaitingPay ? formatTimeLeft(paymentExpiresAt(o), nowTick) : null
+  // A chef who is also a student must not act as the buyer on an order placed with their own kitchen.
+  const ownKitchenOrder = Boolean(user?.vendorId && o.vendorId === user.vendorId)
 
   return (
     <div className="mx-auto max-w-2xl space-y-4">
       <div className="flex items-center justify-between gap-2">
         <h1 className="text-2xl font-extrabold">Order <span className="num">{o.id}</span></h1>
-        <span className="flex gap-1"><Badge tone={PAY_TONE[ps]}>{PAY_LABEL[ps]}</Badge>{!awaitingPay && <Badge tone={TONE[o.status]}>{LABEL[o.status]}</Badge>}</span>
+        <span className="flex gap-1"><Badge tone={PAY_TONE[ps]}>{PAY_LABEL[ps]}</Badge>{!awaitingPay && <Badge tone={TONE[o.status]}>{statusLabel(o)}</Badge>}</span>
       </div>
 
       {awaitingPay && (
@@ -549,7 +580,7 @@ export function OrderDetail() {
         </div>
       )}
 
-      <CancelBox order={o} onDone={retry} />
+      {!ownKitchenOrder && <CancelBox order={o} onDone={retry} />}
 
       {(ps === 'refund_pending' || ps === 'refunded') && (
         <Card className={ps === 'refunded' ? 'border-ok/40 bg-ok-soft' : o.payment?.refund?.needsAttention ? 'border-bad/40 bg-bad-soft' : 'border-warn/40 bg-warn-soft'}>
@@ -569,7 +600,7 @@ export function OrderDetail() {
         </Card>
       )}
 
-      {ps === 'paid' && !cancelled && <ConfirmCollection order={o} onDone={retry} />}
+      {ps === 'paid' && !cancelled && !ownKitchenOrder && <ConfirmCollection order={o} onDone={retry} />}
       {ps === 'released' && !cancelled && (
         <Card className="space-y-3 border-ok/40 bg-ok-soft">
           <div className="flex flex-wrap items-center justify-between gap-3">
@@ -616,7 +647,7 @@ export function OrderDetail() {
         </ul>        <dl className="mt-3 space-y-1 border-t border-line pt-3 text-sm">
           <div className="flex justify-between"><dt className="text-ink-2">Subtotal</dt><dd className="num">{money(o.subtotal ?? o.total)}</dd></div>
           <div className="flex justify-between"><dt className="text-ink-2">STEW service fee (5%)</dt><dd className="num">{money(o.fee ?? feeFor(o.subtotal ?? o.total))}</dd></div>
-          <div className="flex justify-between font-bold"><dt>Total paid</dt><dd className="num">{money(o.total)}</dd></div>
+          <div className="flex justify-between font-bold"><dt>{payStatus(o) === 'pending' || o.status === 'cancelled' ? 'Total' : 'Total paid'}</dt><dd className="num">{money(o.total)}</dd></div>
         </dl>
         <p className="mt-3 text-xs text-ink-3">Coming from: {o.area || o.hall}{o.contactNote ? ` · ${o.contactNote}` : ''}</p>
         {o.payment?.reference && <p className="mt-1 text-xs text-ink-3">Payment reference: <span className="num">{o.payment.reference}</span></p>}
@@ -685,7 +716,10 @@ export function Review() {
   const { control, register, handleSubmit, formState: { errors, isSubmitting } } = useForm({ defaultValues: { rating: 0, tags: [], text: '' } })
   const [photo, setPhoto] = useState('')
   const [photoErr, setPhotoErr] = useState('')
+  if (order.error && !order.data) return <ErrorState message={order.error.message} onRetry={order.retry} />
   if (order.loading && !order.data) return <ReviewSkeleton />
+  if (order.data?.reviewed)
+    return <EmptyState title="You already rated this order" text="Thanks for your review. You can only rate an order once." action={<Button to={`/app/orders/${id}`}>Back to order</Button>} />
   if (order.data && order.data.status !== 'delivered')
     return <EmptyState title="Not ready to review yet" text="You can rate this order once it has been handed over." action={<Button to={`/app/orders/${id}`}>Back to order</Button>} />
   const pickPhoto = async (e) => {
@@ -694,7 +728,16 @@ export function Review() {
     if (!f) { setPhoto(''); return }
     try { setPhoto(await fileToWideDataUrl(f, 640)) } catch (err) { setPhotoErr(err.message); setPhoto('') }
   }
-  const onSubmit = async (d) => { await api.createReview({ orderId: id, ...d, ...(photo ? { photo } : {}) }); toast('Thanks for your review!'); nav(`/app/orders/${id}`) }
+  const onSubmit = async (d) => {
+    try {
+      await api.createReview({ orderId: id, ...d, ...(photo ? { photo } : {}) })
+    } catch (e) {
+      toast(e.message || 'Could not send your review. Please try again.', 'bad')
+      return
+    }
+    toast('Thanks for your review!')
+    nav(`/app/orders/${id}`)
+  }
   return (
     <form onSubmit={handleSubmit(onSubmit)} noValidate className="mx-auto max-w-lg space-y-5">
       <h1 className="text-2xl font-extrabold">Rate your meal</h1>

@@ -2,7 +2,7 @@ import { useNavigate } from 'react-router-dom'
 import { ChevronRight, Download, Heart, LifeBuoy, LogOut, MapPin, Pencil, ShieldCheck, Store, Trash2 } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { useState } from 'react'
-import { Button, Card, Chip, ConfirmDialog, EmptyState, Select, Switch } from '../../components/ui'
+import { Button, Card, Chip, ConfirmDialog, EmptyState, ErrorState, Select, Switch } from '../../components/ui'
 import { MealCard, MealCardSkeleton, VendorCard, VendorCardSkeleton, useTray } from '../../components/cards'
 import { CAMPUS } from '../../config'
 import { useAuth, useFavs, useTheme, useToast } from '../../context/Providers'
@@ -79,7 +79,7 @@ function LocationCard() {
 export function Favorites() {
   const { favs } = useFavs()
   const [tab, setTab] = useState('meals')
-  const { add, modal } = useTray()
+  const { add, openDetail, modal } = useTray()
   const meals = useAsync(() => api.meals(), [])
   const vendors = useAsync(() => api.vendors(), [])
   const m = (meals.data || []).filter((x) => favs.includes('m:' + x.id))
@@ -89,19 +89,23 @@ export function Favorites() {
       <h1 className="text-2xl font-extrabold">Favorites</h1>
       <div className="flex gap-2"><Chip active={tab === 'meals'} onClick={() => setTab('meals')}>Meals</Chip><Chip active={tab === 'kitchens'} onClick={() => setTab('kitchens')}>Kitchens</Chip></div>
       {tab === 'meals' ? (
-        meals.loading && !meals.data ? (
+        meals.error && !meals.data ? (
+          <ErrorState message="Could not load your favourite meals." onRetry={meals.retry} />
+        ) : meals.loading && !meals.data ? (
           <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
             {[1, 2, 3, 4].map((i) => (
               <MealCardSkeleton key={i} />
             ))}
           </div>
         ) : m.length ? (
-          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{m.map((x) => <MealCard key={x.id} meal={x} onAdd={add} />)}</div>
+          <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">{m.map((x) => <MealCard key={x.id} meal={x} onAdd={add} onOpenDetail={openDetail} />)}</div>
         ) : (
           <EmptyState icon={Heart} title="No favorite meals yet" text="Tap the heart on a meal to save it." action={<Button to="/app/discover">Browse food</Button>} />
         )
       ) : (
-        vendors.loading && !vendors.data ? (
+        vendors.error && !vendors.data ? (
+          <ErrorState message="Could not load your favourite kitchens." onRetry={vendors.retry} />
+        ) : vendors.loading && !vendors.data ? (
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
             {[1, 2, 3].map((i) => (
               <VendorCardSkeleton key={i} />
@@ -207,7 +211,7 @@ export function Account() {
         title="Log out of STEW?"
         confirmLabel="Yes, log out"
       >
-        <p className="text-sm text-ink-2">You will need your email and password to get back in. Anything in your tray stays on this device.</p>
+        <p className="text-sm text-ink-2">You will need your email and password to get back in. Your tray and favourites are cleared when you log out.</p>
       </ConfirmDialog>
 
       <ConfirmDialog

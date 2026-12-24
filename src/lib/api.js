@@ -1,5 +1,5 @@
 import { VENDORS, MEALS } from './mockData'
-import { CAMPUS, CANCEL_WINDOW, feeFor, PAYSTACK_PUBLIC_KEY } from '../config'
+import { CAMPUS, CANCEL_WINDOW, feeFor, totalFor, PAYSTACK_PUBLIC_KEY } from '../config'
 import { read, write, uid } from './utils'
 
 const rawBase = (import.meta.env.VITE_API_URL || '').trim()
@@ -20,11 +20,20 @@ const wait = (ms = 350) => new Promise((r) => setTimeout(r, ms))
 let serverClockOffsetMs = 0
 export const getServerNowMs = () => Date.now() + serverClockOffsetMs
 
-async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
+function firstErrorText(errors) {
+  if (!errors || typeof errors !== 'object') return ''
+  for (const v of Object.values(errors)) {
+    const t = Array.isArray(v) ? v.find((x) => typeof x === 'string') : v
+    if (typeof t === 'string' && t) return t
+  }
+  return ''
+}
+
+async function http(path, { method = 'GET', body, timeoutMs = 15000, token: tokenOverride } = {}) {
   if (!BASE) {
     throw Object.assign(new Error('Service configuration error: VITE_API_URL is not set.'), { status: 503 })
   }
-  const token = localStorage.getItem('stew.token')
+  const token = tokenOverride || localStorage.getItem('stew.token')
   const controller = new AbortController()
   const timeoutId = setTimeout(() => controller.abort(), timeoutMs)
   try {
@@ -43,14 +52,14 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
     }
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
-      if (res.status === 401 && token && typeof window !== 'undefined') {
+      if (res.status === 401 && token && typeof window !== 'undefined' && localStorage.getItem('stew.token') === token) {
         window.dispatchEvent(
           new CustomEvent('stew:unauthorized', {
             detail: { message: data.detail || data.message || 'Your session has expired. Please log in again.' },
           })
         )
       }
-      throw Object.assign(new Error(data.detail || data.message || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
+      throw Object.assign(new Error(data.code === 'too_many_unpaid' && !(data.detail || data.message) ? 'You have unpaid orders already. Pay or cancel one first.' : data.detail || data.message || firstErrorText(data.errors) || 'Something went wrong'), { code: data.code, status: res.status, fields: data.errors, data })
     }
     const totalHdr = res.headers.get('X-Total-Count')
     if (Array.isArray(data) && totalHdr !== null) {
@@ -68,6 +77,10 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000 } = {}) {
     return data
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('Request timed out. Please check your connection and try again.')
+    if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+      throw Object.assign(new Error(offline ? 'You appear to be offline. Check your connection and try again.' : 'Could not reach STEW, check your connection and try again.'), { offline })
+    }
     throw err
   } finally {
     clearTimeout(timeoutId)
@@ -154,7 +167,8 @@ const real = {
 
   // --- payout batches: aggregate settlements, not per-order transfers -------
   payoutBatches: (params) => http('/payouts/batches/' + qsPage(params)),
-  createPayoutBatch: () => post('/payouts/batches/'),
+  createPayoutBatch: (expectedTotal) => post('/payouts/batches/', typeof expectedTotal === 'number' ? { expectedTotal } : {}),
+  payoutPreview: () => http('/admin/payouts/preview/'),
 
   createCase: (p) => post('/support/cases/', p),
   cases: (params) => http('/support/cases/' + qsPage(params)),
@@ -199,7 +213,7 @@ const real = {
   adminReferrals: () => http('/admin/referrals/'),
   adminMetrics: () => http('/admin/metrics/'),
   subscribePush: (p) => post('/notifications/subscribe/', p),
-  unsubscribePush: (p) => post('/notifications/unsubscribe/', p),
+  unsubscribePush: (p, token) => post('/notifications/unsubscribe/', p, token ? { token } : {}),
   // anonymous analytics: no auth header, no cookies
   track: (p) => fetch(BASE + '/analytics/events/', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(p), keepalive: true, credentials: 'omit' }),
 }
@@ -393,7 +407,7 @@ const mock = {
       createdAt: Date.now(),
       subtotal,
       fee,
-      total: subtotal + fee,
+      total: totalFor(subtotal),
       // The student presents this code at handover; the chef enters it to complete the order.
       // That is the fulfilment completion event required by the spec (§37 invariant 2).
       handoffCode: handoffCode(),
@@ -725,8 +739,9 @@ const mock = {
   async adminRefundsAttention() { return { results: [], count: 0 } },
 
   // ---- payout batches: aggregate, do not transfer per order (project.md §16.5) ----
+  async payoutPreview() { return { rows: [], total: 0 } },
   async payoutBatches() { await wait(150); return read('stew.payoutBatches', []) },
-  async createPayoutBatch() {
+  async createPayoutBatch(_expectedTotal) {
     await wait(700)
     const orders = getOrders()
     const releasable = orders.filter((o) => o.settlement?.status === 'released' && !o.payoutBatchId && !o.cancelledAt)
