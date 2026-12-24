@@ -31,7 +31,8 @@ export function AOverview() {
     const cases = useAsync(() => api.cases(), []);
     const refundsAttention = useAsync(() => api.adminRefundsAttention(), []);
 
-    const failed = [ledger, orders, vendors, cases].some((x) => x.error && !x.data);
+    const bad = (x) => Boolean(x.error && !x.data);
+    const failed = [ledger, orders, vendors, cases].some(bad);
     const retryAll = () => { ledger.retry(false); orders.retry(false); vendors.retry(false); cases.retry(false); };
     const held = ledger.data?.held ?? 0;
     const [todayStart] = useState(() => {
@@ -85,14 +86,14 @@ export function AOverview() {
             )}
             <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
                 {[
-                    ["Orders today", ordersToday],
-                    ["Active vendors", activeVendorsCount],
-                    ["Open disputes", openDisputesCount],
-                    ["Suspended / pending kitchens", pendingVendorsCount],
-                ].map(([l, v]) => (
+                    ["Orders today", ordersToday, ledger.data?.ordersToday == null && bad(orders)],
+                    ["Active vendors", activeVendorsCount, ledger.data?.activeVendorsCount == null && bad(vendors)],
+                    ["Open disputes", openDisputesCount, ledger.data?.openDisputesCount == null && bad(cases)],
+                    ["Suspended / pending kitchens", pendingVendorsCount, ledger.data?.pendingVendorsCount == null && bad(vendors)],
+                ].map(([l, v, down]) => (
                     <Card key={l}>
                         <p className="text-xs text-ink-3">{l}</p>
-                        <p className="num mt-1 text-2xl font-extrabold">{failed ? "—" : v}</p>
+                        <p className="num mt-1 text-2xl font-extrabold">{down ? "—" : v}</p>
                     </Card>
                 ))}
             </div>
@@ -950,17 +951,31 @@ export function APayouts() {
     const owed = Array.isArray(preview.data) ? preview.data : preview.data?.rows || [];
     const owedTotal = preview.data?.total ?? owed.reduce((s, r) => s + Number(r.amount || 0), 0);
 
+    const rowsOf = (d) => (Array.isArray(d) ? d : d?.rows || []);
+    const totalOf = (d) => Number(d?.total ?? rowsOf(d).reduce((s, r) => s + Number(r.amount || 0), 0));
+    const ordersOf = (d) => rowsOf(d).reduce((s, r) => s + Number(r.orders || 0), 0);
+    const previewReady = Boolean(preview.data) && !preview.error;
     const createBatch = async () => {
+        const shownTotal = totalOf(preview.data);
+        const shownOrders = ordersOf(preview.data);
         setAskBatch(false);
         setBusy(true);
         try {
-            const res = await api.createPayoutBatch();
+            // Re-read what is owed right now: never record a batch for money the admin did not see.
+            const latest = await api.payoutPreview();
+            if (totalOf(latest) !== shownTotal || ordersOf(latest) !== shownOrders) {
+                preview.retry();
+                toast("What is owed changed while you were confirming. Check the list and try again.", "bad");
+                return;
+            }
+            const res = await api.createPayoutBatch(shownTotal);
             toast(`Payout batch ${res.id} created for ${money(res.amount)}`);
             ledger.retry();
             batches.retry();
             preview.retry();
         } catch (e) {
             toast(e.message, "bad");
+            if (e.code === "payout_changed") preview.retry();
         } finally {
             setBusy(false);
         }
@@ -981,7 +996,7 @@ export function APayouts() {
                         order.
                     </p>
                 </div>
-                <Button size="sm" loading={busy} onClick={() => setAskBatch(true)}>
+                <Button size="sm" loading={busy} disabled={!previewReady || busy} onClick={() => setAskBatch(true)}>
                     Create payout batch
                 </Button>
             </div>

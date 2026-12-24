@@ -1,5 +1,5 @@
 import { VENDORS, MEALS } from './mockData'
-import { CAMPUS, CANCEL_WINDOW, feeFor, PAYSTACK_PUBLIC_KEY } from '../config'
+import { CAMPUS, CANCEL_WINDOW, feeFor, totalFor, PAYSTACK_PUBLIC_KEY } from '../config'
 import { read, write, uid } from './utils'
 
 const rawBase = (import.meta.env.VITE_API_URL || '').trim()
@@ -52,7 +52,7 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000, token: toke
     }
     const data = await res.json().catch(() => ({}))
     if (!res.ok) {
-      if (res.status === 401 && token && typeof window !== 'undefined') {
+      if (res.status === 401 && token && typeof window !== 'undefined' && localStorage.getItem('stew.token') === token) {
         window.dispatchEvent(
           new CustomEvent('stew:unauthorized', {
             detail: { message: data.detail || data.message || 'Your session has expired. Please log in again.' },
@@ -77,7 +77,10 @@ async function http(path, { method = 'GET', body, timeoutMs = 15000, token: toke
     return data
   } catch (err) {
     if (err.name === 'AbortError') throw new Error('Request timed out. Please check your connection and try again.')
-    if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) throw Object.assign(new Error('You appear to be offline. Check your connection and try again.'), { offline: true })
+    if (err instanceof TypeError && /fetch|network|load failed/i.test(err.message)) {
+      const offline = typeof navigator !== 'undefined' && navigator.onLine === false
+      throw Object.assign(new Error(offline ? 'You appear to be offline. Check your connection and try again.' : 'Could not reach STEW, check your connection and try again.'), { offline })
+    }
     throw err
   } finally {
     clearTimeout(timeoutId)
@@ -164,7 +167,7 @@ const real = {
 
   // --- payout batches: aggregate settlements, not per-order transfers -------
   payoutBatches: (params) => http('/payouts/batches/' + qsPage(params)),
-  createPayoutBatch: () => post('/payouts/batches/'),
+  createPayoutBatch: (expectedTotal) => post('/payouts/batches/', typeof expectedTotal === 'number' ? { expectedTotal } : {}),
   payoutPreview: () => http('/admin/payouts/preview/'),
 
   createCase: (p) => post('/support/cases/', p),
@@ -404,7 +407,7 @@ const mock = {
       createdAt: Date.now(),
       subtotal,
       fee,
-      total: subtotal + fee,
+      total: totalFor(subtotal),
       // The student presents this code at handover; the chef enters it to complete the order.
       // That is the fulfilment completion event required by the spec (§37 invariant 2).
       handoffCode: handoffCode(),
@@ -738,7 +741,7 @@ const mock = {
   // ---- payout batches: aggregate, do not transfer per order (project.md §16.5) ----
   async payoutPreview() { return { rows: [], total: 0 } },
   async payoutBatches() { await wait(150); return read('stew.payoutBatches', []) },
-  async createPayoutBatch() {
+  async createPayoutBatch(_expectedTotal) {
     await wait(700)
     const orders = getOrders()
     const releasable = orders.filter((o) => o.settlement?.status === 'released' && !o.payoutBatchId && !o.cancelledAt)
