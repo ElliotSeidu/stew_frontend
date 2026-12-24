@@ -1,5 +1,6 @@
 // Regression checks for the pre-launch frontend fixes (H1-H6, M2, M3). Local backend + demo data only.
 import { test, expect } from '@playwright/test'
+import { feeFor, totalFor } from '../src/fee.js'
 import {
   api, apiLogin, clearRateLimits, restock, createPaidOrder, pickMeal, freshCustomer, useSession, loginAs, trayFor,
 } from './lib.js'
@@ -160,6 +161,53 @@ test('toasts show above an open dialog; admin payouts lists who is owed what', a
   await page.getByRole('button', { name: /go back/i }).click()
   // the toast region is a top-layer popover so it is never hidden behind a modal
   expect(await page.evaluate(() => document.querySelector('[popover]')?.matches(':popover-open'))).toBe(true)
+})
+
+test('H1: fee and total match the server rule (HALF_UP on whole pesewas) for every subtotal', () => {
+  // server: fee = round_half_up(subtotal * 0.05, 2 places); total = subtotal + fee
+  const serverFee = (p) => Math.floor((p * 5 + 50) / 100) // integer pesewas, exact
+  for (const v of [2.9, 20.7, 42.3, 47.3, 80.3, 90.3, 95.3]) {
+    expect(Math.round(feeFor(v) * 100)).toBe(serverFee(Math.round(v * 100)))
+  }
+  for (let p = 1; p <= 20000; p++) {
+    const sub = p / 100
+    expect(Math.round(feeFor(sub) * 100), `fee for ${sub}`).toBe(serverFee(p))
+    expect(Math.round(totalFor(sub) * 100), `total for ${sub}`).toBe(p + serverFee(p))
+  }
+})
+
+test('H2: payout batch is blocked when the amount changed while the dialog was open', async ({ page }) => {
+  await loginAs(page, 'admin', '/app/admin/payouts')
+  await expect(page.getByRole('heading', { name: 'Who is owed what' })).toBeVisible({ timeout: 20000 })
+  const btn = page.getByRole('button', { name: /create payout batch/i })
+  if (await btn.isDisabled()) test.skip(true, 'nothing owed on this stack')
+  let posted = false
+  await page.route(/\/api\/payouts\/batches\//, (r) => { if (r.request().method() === 'POST') posted = true; return r.fallback() })
+  let n = 0
+  await page.route(/\/api\/admin\/payouts\/preview\//, async (r) => {
+    n++
+    if (n < 2) return r.fallback()
+    const res = await r.fetch(); const j = await res.json()
+    await r.fulfill({ response: res, json: { ...j, total: Number(j.total) + 1 } })
+  })
+  await btn.click()
+  await page.getByRole('dialog').getByRole('button', { name: /yes, create batch/i }).click()
+  await expect(page.getByText(/owed changed/i)).toBeVisible({ timeout: 10000 })
+  expect(posted).toBe(false)
+})
+
+test('H2: the create button is disabled when the payout preview failed', async ({ page }) => {
+  await page.route(/\/api\/admin\/payouts\/preview\//, (r) => r.abort())
+  await loginAs(page, 'admin', '/app/admin/payouts')
+  await expect(page.getByRole('button', { name: /create payout batch/i })).toBeDisabled({ timeout: 20000 })
+})
+
+test('L3: an unreachable server is not reported as the user being offline', async ({ page }) => {
+  const cust = await freshCustomer('l3')
+  await useSession(page, cust, null)
+  await page.route(/\/api\/meals\//, (r) => r.abort())
+  await page.goto('/app/discover')
+  await expect(page.getByText(/could not reach stew/i).first()).toBeVisible({ timeout: 15000 })
 })
 
 const norm = (t) => String(t).replace(/\u00A0/g, ' ')
